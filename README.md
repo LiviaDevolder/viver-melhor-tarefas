@@ -1,0 +1,42 @@
+# Tarefas
+
+Tarefas por área da casa e da vida, com uma visão geral na tela inicial. Computador e celular, sincronizados.
+
+## Rodar
+
+```bash
+npm install
+npm run dev
+```
+
+Abre em http://localhost:5183, em **modo teste** (emulador do Firebase, dados só nesta máquina). Os dados ficam em `dados-emulador/` (fora do git), salvos a cada 30s e ao sair. Precisa do Firebase CLI e do Java, como o app de nutrição; os dois podem rodar juntos.
+
+Testes: `npm test`.
+
+## Como funciona
+
+- **Visão geral:** um cartão por área, com até 3 tarefas. Toque para ver tudo.
+- **Repetição:** *uma vez* (data opcional), *a cada tantos dias* (conta da última vez que fez) ou *todo mês* (aparece 5 dias antes).
+- **Passos:** aparece só o próximo. Nas tarefas que se repetem, voltam zerados.
+- **Me ajuda a começar:** sugere uma tarefa pela energia e pelo tempo, e diz por quê. Tarefa sem energia e tempo preenchidos conta como média e 15 min. Se tiver passos, sugere só o próximo, que cabe em qualquer tempo.
+- **Ajustes:** criar, renomear, reordenar e arquivar áreas.
+
+## Usar no celular (uma vez)
+
+1. No [console do Firebase](https://console.firebase.google.com), crie um projeto (sem Analytics).
+2. **Authentication** → ative o provedor **Google**.
+3. **Firestore Database** → criar banco, modo produção, região `southamerica-east1`.
+4. **Configurações do projeto → Seus apps → Web**: registre o app e copie a configuração para `.env.real` (modelo em `.env.example`; use `<projeto>.web.app` como domínio de login).
+5. No [Google Cloud → Credenciais](https://console.cloud.google.com/apis/credentials), abra o cliente OAuth "Web client" e acrescente `https://<projeto>.web.app/__/auth/handler` aos URIs de redirecionamento.
+6. No terminal, escolhendo o projeto e o apelido `real`:
+   ```bash
+   firebase login
+   ```
+   ```bash
+   firebase use --add
+   ```
+7. Publique o app e as regras de acesso (cada conta só enxerga os próprios dados):
+   ```bash
+   npm run deploy
+   ```
+8. No celular, abra `https://<projeto>.web.app` → compartilhar → **Adicionar à Tela de Início**.
