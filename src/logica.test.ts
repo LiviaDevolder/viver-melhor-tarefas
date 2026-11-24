@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { duracaoAviso } from "./aviso"
 import { diaDoMes, paraData } from "./datas"
 import { motivo, sugerir } from "./sugestao"
 import { antes, concluir, estado, reabrir, textoTempo } from "./tarefas"
@@ -102,5 +103,15 @@ describe("sugestão", () => {
     expect(motivo(tarefa({ criadaEm: HOJE }), HOJE)).toBe("Está na lista desde hoje.")
     expect(motivo(tarefa({ criadaEm: "2026-11-20" }), HOJE)).toBe("Está na lista há 3 dias.")
     expect(motivo(ritmo(7, { ultimaVez: "2026-11-02" }), HOJE)).toBe("O ritmo é a cada 7 dias, e foi feita há 21 dias.")
+  })
+})
+
+describe("aviso", () => {
+  it("texto maior fica mais tempo, dentro dos limites", () => {
+    const d = (n: number, desfazer?: () => void) => duracaoAviso({ texto: "a".repeat(n), desfazer })
+    expect(d(1)).toBe(5000)
+    expect(d(60)).toBeGreaterThan(d(40))
+    expect(d(40, () => {})).toBe(d(40) + 3000)
+    expect(d(1000)).toBe(15_000)
   })
 })

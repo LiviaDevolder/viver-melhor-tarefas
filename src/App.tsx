@@ -1,7 +1,9 @@
 import { Box, Button, Center, Container, Heading, HStack, Stack, Text } from "@chakra-ui/react"
 import { useCallback, useState } from "react"
 import { type Acoes, ContextoAcoes } from "./acoes"
+import type { Aviso } from "./aviso"
 import { Ajustes } from "./components/Ajustes"
+import { BarraAviso } from "./components/BarraAviso"
 import { Comecar } from "./components/Comecar"
 import { EditorTarefa, type Rascunho } from "./components/EditorTarefa"
 import { PainelArea } from "./components/PainelArea"
@@ -29,11 +31,6 @@ export default function App() {
       </Mensagem>
     )
   return <Logado key={usuario.uid} uid={usuario.uid} />
-}
-
-interface Aviso {
-  texto: string
-  desfazer?: () => void
 }
 
 function Logado({ uid }: { uid: string }) {
@@ -153,35 +150,9 @@ function Logado({ uid }: { uid: string }) {
           onApagar={apagar}
         />
       )}
-      {!comecando && barraAviso}
+      {/* Com a tarefa aberta o aviso espera: por cima da janela ele não receberia o toque. */}
+      {!comecando && !editando && barraAviso}
     </ContextoAcoes.Provider>
-  )
-}
-
-function BarraAviso({ aviso, onFechar }: { aviso: Aviso; onFechar: () => void }) {
-  return (
-    <HStack role="status" bg="bg.inverted" color="fg.inverted" rounded="lg" ps="4" pe="2" py="2" gap="1">
-      <Text flex="1" minW="0" lineClamp={2}>
-        {aviso.texto}
-      </Text>
-      {aviso.desfazer && (
-        <Button
-          size="sm"
-          variant="plain"
-          color="fg.inverted"
-          textDecoration="underline"
-          onClick={() => {
-            aviso.desfazer!()
-            onFechar()
-          }}
-        >
-          Desfazer
-        </Button>
-      )}
-      <Button size="sm" variant="plain" color="fg.inverted" onClick={onFechar}>
-        Fechar aviso
-      </Button>
-    </HStack>
   )
 }
 

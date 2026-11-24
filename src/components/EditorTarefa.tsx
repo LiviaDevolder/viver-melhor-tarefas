@@ -2,6 +2,7 @@ import { Button, CloseButton, Dialog, Field, HStack, Input, NativeSelect, Portal
 import { useState } from "react"
 import { useAcoes } from "../acoes"
 import type { Passo, Repeticao, Tarefa } from "../tipos"
+import { CampoData } from "./CampoData"
 import { ENERGIAS, Escolha, TEMPOS } from "./Escolha"
 import { GRUPOS } from "./VisaoGeral"
 
@@ -130,12 +131,7 @@ export function EditorTarefa(props: {
                 </Field.Root>
 
                 <Escolha titulo="Repetição" opcoes={TIPOS} valor={tipo} onChange={setTipo} />
-                {tipo === "uma-vez" && (
-                  <Field.Root>
-                    <Field.Label>Data (só se existir uma)</Field.Label>
-                    <Input type="date" value={data} onChange={(e) => setData(e.target.value)} />
-                  </Field.Root>
-                )}
+                {tipo === "uma-vez" && <CampoData titulo="Data (só se existir uma)" valor={data} onChange={setData} />}
                 {tipo === "ritmo" && (
                   <Field.Root>
                     <Field.Label>A cada quantos dias</Field.Label>
@@ -150,10 +146,7 @@ export function EditorTarefa(props: {
                   </Field.Root>
                 )}
                 {tipo !== "uma-vez" && (
-                  <Field.Root>
-                    <Field.Label>Última vez que fiz (se souber)</Field.Label>
-                    <Input type="date" max={hoje} value={ultimaVez} onChange={(e) => setUltimaVez(e.target.value)} />
-                  </Field.Root>
+                  <CampoData titulo="Última vez que fiz (se souber)" max={hoje} valor={ultimaVez} onChange={setUltimaVez} />
                 )}
 
                 <Stack gap="2">
