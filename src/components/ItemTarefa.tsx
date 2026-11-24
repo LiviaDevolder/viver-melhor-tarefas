@@ -1,4 +1,5 @@
 import { Box, Button, HStack, Text } from "@chakra-ui/react"
+import { Cartao } from "viver-melhor-ui"
 import { useAcoes } from "../acoes"
 import { estado, proximoPasso, textoTempo } from "../tarefas"
 import type { Tarefa } from "../tipos"
@@ -11,7 +12,7 @@ export function ItemTarefa({ tarefa: t }: { tarefa: Tarefa }) {
   const tempo = textoTempo(t, hoje)
 
   return (
-    <Box as="li" listStyleType="none" borderWidth="1px" rounded="lg" p="3">
+    <Cartao as="li" listStyleType="none" p="3">
       <HStack justify="space-between" align="start" gap="3">
         <Box minW="0" overflowWrap="anywhere">
           <Text fontWeight="medium">{t.nome}</Text>
@@ -62,6 +63,6 @@ export function ItemTarefa({ tarefa: t }: { tarefa: Tarefa }) {
           Todos os passos feitos. Falta só marcar a tarefa.
         </Text>
       )}
-    </Box>
+    </Cartao>
   )
 }

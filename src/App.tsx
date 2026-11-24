@@ -1,5 +1,6 @@
-import { Box, Button, Center, Container, Heading, HStack, Stack, Text } from "@chakra-ui/react"
+import { Box, Button, Container, Heading, HStack, Stack, Text } from "@chakra-ui/react"
 import { useCallback, useState } from "react"
+import { Cabecalho, Mensagem } from "viver-melhor-ui"
 import { type Acoes, ContextoAcoes } from "./acoes"
 import type { Aviso } from "./aviso"
 import { Ajustes } from "./components/Ajustes"
@@ -23,7 +24,7 @@ export default function App() {
         <Stack align="center" gap="4" textAlign="center">
           <Heading size="2xl">Tarefas</Heading>
           <Text color="fg.muted">O que precisa ser feito, por área da casa e da vida.</Text>
-          <Button colorPalette="teal" onClick={() => entrar().catch(() => setErro(true))}>
+          <Button onClick={() => entrar().catch(() => setErro(true))}>
             Entrar com Google
           </Button>
           {erro && <Text>Não consegui entrar. Tente de novo.</Text>}
@@ -89,33 +90,20 @@ function Logado({ uid }: { uid: string }) {
 
   return (
     <ContextoAcoes.Provider value={acoes}>
-      <Box as="header" position="sticky" top="0" bg="bg" zIndex="docked" borderBottomWidth="1px">
-        <Container maxW="6xl" px={{ base: "4", md: "6" }} py="2">
-          <HStack gap="2" wrap="wrap" justify="space-between">
-            <HStack gap="3">
-              <Heading size="lg">
-                <a href="#/">Tarefas</a>
-              </Heading>
-              {usandoEmulador && (
-                <Text textStyle="xs" color="fg.muted">
-                  modo teste
-                </Text>
-              )}
-            </HStack>
-            <HStack gap="2" wrap="wrap">
-              <Button size="sm" colorPalette="teal" onClick={() => {
-                  fechar()
-                  setComecando(true)
-                }}>
-                Me ajuda a começar
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => acoes.nova(areaAberta?.id)}>
-                + Nova tarefa
-              </Button>
-            </HStack>
-          </HStack>
-        </Container>
-      </Box>
+      <Cabecalho nome="Tarefas" href="#/" detalhe={usandoEmulador && "modo teste"}>
+        <Button
+          size="sm"
+          onClick={() => {
+            fechar()
+            setComecando(true)
+          }}
+        >
+          Me ajuda a começar
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => acoes.nova(areaAberta?.id)}>
+          + Nova tarefa
+        </Button>
+      </Cabecalho>
 
       <Container as="main" maxW="6xl" px={{ base: "4", md: "6" }} pt="4" pb="28">
         {areaAberta ? (
@@ -153,13 +141,5 @@ function Logado({ uid }: { uid: string }) {
       {/* Com a tarefa aberta o aviso espera: por cima da janela ele não receberia o toque. */}
       {!comecando && !editando && barraAviso}
     </ContextoAcoes.Provider>
-  )
-}
-
-function Mensagem({ children }: { children: React.ReactNode }) {
-  return (
-    <Center minH="100dvh" p="6">
-      {children}
-    </Center>
   )
 }

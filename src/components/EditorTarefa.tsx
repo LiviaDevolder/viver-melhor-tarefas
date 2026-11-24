@@ -1,9 +1,10 @@
 import { Button, CloseButton, Dialog, Field, HStack, Input, NativeSelect, Portal, Stack, Text, Textarea } from "@chakra-ui/react"
 import { useState } from "react"
+import { Escolha } from "viver-melhor-ui"
 import { useAcoes } from "../acoes"
 import type { Passo, Repeticao, Tarefa } from "../tipos"
 import { CampoData } from "./CampoData"
-import { ENERGIAS, Escolha, TEMPOS } from "./Escolha"
+import { ENERGIAS, TEMPOS } from "../opcoes"
 import { GRUPOS } from "./VisaoGeral"
 
 export interface Rascunho {
@@ -232,7 +233,7 @@ export function EditorTarefa(props: {
               <Button type="button" variant="outline" onClick={props.onFechar}>
                 Cancelar
               </Button>
-              <Button type="submit" colorPalette="teal" disabled={!pronto}>
+              <Button type="submit" disabled={!pronto}>
                 Salvar
               </Button>
             </Dialog.Footer>

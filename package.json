@@ -15,7 +15,8 @@
     "@emotion/react": "^11.14.0",
     "firebase": "^13.4.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "viver-melhor-ui": "github:LiviaDevolder/viver-melhor-ui#v0.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

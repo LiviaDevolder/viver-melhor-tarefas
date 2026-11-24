@@ -1,5 +1,6 @@
 import { Box, Button, Heading, HStack, Input, Stack, Text } from "@chakra-ui/react"
 import { useState } from "react"
+import { SeletorTema } from "viver-melhor-ui"
 import type { Area, Grupo } from "../tipos"
 import { GRUPOS } from "./VisaoGeral"
 
@@ -18,8 +19,9 @@ export function Ajustes({ areas, salvar }: Props) {
         <Heading as="h2" size="xl">
           Ajustes
         </Heading>
-        <Text color="fg.muted">Arquivar esconde a área e suas tarefas, sem apagar nada.</Text>
       </Box>
+      <SeletorTema />
+      <Text color="fg.muted">Arquivar esconde a área e suas tarefas, sem apagar nada.</Text>
       {GRUPOS.map((g) => (
         <GrupoAreas key={g.id} grupo={g.id} nome={g.nome} areas={areas} salvar={salvar} trocar={trocar} />
       ))}

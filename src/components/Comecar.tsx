@@ -1,10 +1,11 @@
 import { Box, Button, Dialog, Heading, HStack, Portal, Stack, Text } from "@chakra-ui/react"
 import { useState } from "react"
+import { Cartao, Escolha } from "viver-melhor-ui"
 import { useAcoes } from "../acoes"
 import { motivo, sugerir } from "../sugestao"
 import { proximoPasso } from "../tarefas"
 import type { Energia, Tempo } from "../tipos"
-import { ENERGIAS, Escolha, TEMPOS } from "./Escolha"
+import { ENERGIAS, TEMPOS } from "../opcoes"
 
 export function Comecar({ aviso, onFechar }: { aviso: React.ReactNode; onFechar: () => void }) {
   const { tarefas, areas, hoje, concluir, fazerPasso } = useAcoes()
@@ -31,7 +32,7 @@ export function Comecar({ aviso, onFechar }: { aviso: React.ReactNode; onFechar:
                 <Escolha titulo="Tempo que tenho" opcoes={TEMPOS} valor={tempo} onChange={(v) => (setTempo(v), setPuladas([]))} />
 
                 {energia && tempo && (
-                  <Box borderWidth="1px" rounded="lg" p="4" aria-live="polite">
+                  <Cartao aria-live="polite">
                     {t ? (
                       <Stack gap="3">
                         <Box overflowWrap="anywhere">
@@ -53,7 +54,7 @@ export function Comecar({ aviso, onFechar }: { aviso: React.ReactNode; onFechar:
                           )}
                         </Box>
                         <HStack wrap="wrap">
-                          <Button colorPalette="teal" onClick={() => (passo ? fazerPasso(t, passo) : concluir(t))}>
+                          <Button onClick={() => (passo ? fazerPasso(t, passo) : concluir(t))}>
                             {passo ? "Fiz este passo" : "Fiz"}
                           </Button>
                           <Button variant="outline" onClick={() => setPuladas([...puladas, t.id])}>
@@ -81,7 +82,7 @@ export function Comecar({ aviso, onFechar }: { aviso: React.ReactNode; onFechar:
                         </Button>
                       </Stack>
                     )}
-                  </Box>
+                  </Cartao>
                 )}
                 {/* Aqui dentro, porque fora da janela o Desfazer não receberia o toque. */}
                 {aviso}

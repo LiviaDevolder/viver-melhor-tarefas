@@ -1,4 +1,5 @@
 import { Box, Heading, HStack, LinkBox, LinkOverlay, Text } from "@chakra-ui/react"
+import { Cartao } from "viver-melhor-ui"
 import { useAcoes } from "../acoes"
 import { paraFazer, textoContagem } from "../tarefas"
 import type { Area } from "../tipos"
@@ -13,7 +14,8 @@ export function CartaoArea({ area }: { area: Area }) {
   const situacao = lista.length ? textoContagem(lista.length) : daArea.length ? "em dia" : "sem tarefas"
 
   return (
-    <LinkBox borderWidth="1px" rounded="lg" p="4" minW="0" bg={lista.length ? "bg.subtle" : "bg"} _hover={{ borderColor: "fg.muted" }}>
+    <Cartao asChild minW="0" bg={lista.length ? "bg.panel" : "transparent"} _hover={{ borderColor: "border.controle" }}>
+      <LinkBox>
       <HStack justify="space-between" align="baseline" gap="2">
         <Heading as="h3" size="md" minW="0" overflowWrap="anywhere">
           <LinkOverlay href={`#/area/${area.id}`}>{area.nome}</LinkOverlay>
@@ -36,6 +38,7 @@ export function CartaoArea({ area }: { area: Area }) {
           e mais {resto}
         </Text>
       )}
-    </LinkBox>
+      </LinkBox>
+    </Cartao>
   )
 }
