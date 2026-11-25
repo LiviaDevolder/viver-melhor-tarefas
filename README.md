@@ -26,8 +26,8 @@ Testes: `npm test`.
 1. No [console do Firebase](https://console.firebase.google.com), crie um projeto (sem Analytics).
 2. **Authentication** → ative o provedor **Google**.
 3. **Firestore Database** → criar banco, modo produção, região `southamerica-east1`.
-4. **Configurações do projeto → Seus apps → Web**: registre o app e copie a configuração para `.env.real` (modelo em `.env.example`; use `<projeto>.web.app` como domínio de login).
-5. No [Google Cloud → Credenciais](https://console.cloud.google.com/apis/credentials), abra o cliente OAuth "Web client" e acrescente `https://<projeto>.web.app/__/auth/handler` aos URIs de redirecionamento.
+4. **Configurações do projeto → Seus apps → Web**: registre o app e copie a configuração para `.env.real` (modelo em `.env.example`; use `viver-melhor-tarefas.web.app` como domínio de login).
+5. Como o site não é o padrão do projeto, libere o login: em **Authentication → Settings → Authorized domains**, `viver-melhor-tarefas.web.app`; no cliente OAuth "Web client" do [Google Cloud → Credenciais](https://console.cloud.google.com/apis/credentials), o URI de redirecionamento `https://viver-melhor-tarefas.web.app/__/auth/handler`.
 6. No terminal, escolhendo o projeto e o apelido `real`:
    ```bash
    firebase login
@@ -35,8 +35,11 @@ Testes: `npm test`.
    ```bash
    firebase use --add
    ```
+   ```bash
+   firebase hosting:sites:create viver-melhor-tarefas -P real
+   ```
 7. Publique o app e as regras de acesso (cada conta só enxerga os próprios dados):
    ```bash
    npm run deploy
    ```
-8. No celular, abra `https://<projeto>.web.app` → compartilhar → **Adicionar à Tela de Início**.
+8. No celular, abra https://viver-melhor-tarefas.web.app → compartilhar → **Adicionar à Tela de Início**.
