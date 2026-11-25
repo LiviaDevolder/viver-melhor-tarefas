@@ -1,53 +1,48 @@
-import { Box, Button, Heading, HStack, Input, Stack, Text } from "@chakra-ui/react"
+import { Button, HStack, IconButton, Input, Stack } from "@chakra-ui/react"
 import { useState } from "react"
-import { SeletorTema } from "viver-melhor-ui"
+import { Icone, Linha, Lista, Meio, Secao, SeletorTema, Tela } from "viver-melhor-ui"
 import type { Area, Grupo } from "../tipos"
 import { GRUPOS } from "./VisaoGeral"
 
 type Props = { areas: Area[]; salvar: (areas: Area[]) => void }
 
-export function Ajustes({ areas, salvar }: Props) {
+export function Ajustes({ areas, salvar, onSair }: Props & { onSair: () => void }) {
   const arquivadas = areas.filter((a) => a.arquivada)
   const trocar = (id: string, campos: Partial<Area>) => salvar(areas.map((a) => (a.id === id ? { ...a, ...campos } : a)))
 
   return (
-    <Stack gap="8" maxW="2xl">
-      <Box>
-        <Button asChild size="sm" variant="ghost" ms="-3">
-          <a href="#/">← Visão geral</a>
-        </Button>
-        <Heading as="h2" size="xl">
-          Ajustes
-        </Heading>
-      </Box>
+    <Tela titulo="Ajustes" maxW="40rem">
       <SeletorTema />
-      <Text color="fg.muted">Arquivar esconde a área e suas tarefas, sem apagar nada.</Text>
+      <Secao titulo="Áreas" ajuda="Toque no nome para mudar. Arquivar esconde a área e suas tarefas, sem apagar nada." />
       {GRUPOS.map((g) => (
         <GrupoAreas key={g.id} grupo={g.id} nome={g.nome} areas={areas} salvar={salvar} trocar={trocar} />
       ))}
       {arquivadas.length > 0 && (
-        <section>
-          <Heading as="h3" size="md" mb="2">
-            Arquivadas
-          </Heading>
-          <Stack gap="2">
+        <Secao titulo="Arquivadas">
+          <Lista>
             {arquivadas.map((a) => (
-              <HStack key={a.id} justify="space-between">
-                <Text>{a.nome}</Text>
-                <Button size="sm" variant="outline" aria-label={`Trazer ${a.nome} de volta`} onClick={() => trocar(a.id, { arquivada: false })}>
+              <Linha key={a.id}>
+                <Meio>{a.nome}</Meio>
+                <Button size="sm" variant="outline" aria-label={`Trazer de volta: ${a.nome}`} onClick={() => trocar(a.id, { arquivada: false })}>
                   Trazer de volta
                 </Button>
-              </HStack>
+              </Linha>
             ))}
-          </Stack>
-        </section>
+          </Lista>
+        </Secao>
       )}
-    </Stack>
+      <Button w="full" variant="outline" onClick={onSair}>
+        Sair
+      </Button>
+    </Tela>
   )
 }
 
 function GrupoAreas({ grupo, nome, areas, salvar, trocar }: Props & { grupo: Grupo; nome: string; trocar: (id: string, c: Partial<Area>) => void }) {
   const [nova, setNova] = useState("")
+  const [renomeando, setRenomeando] = useState<string>()
+  // Ao fechar a edição, o foco volta para o nome.
+  const [ultima, setUltima] = useState<string>()
   const lista = areas.filter((a) => a.grupo === grupo && !a.arquivada)
 
   function mover(i: number, para: number) {
@@ -58,51 +53,116 @@ function GrupoAreas({ grupo, nome, areas, salvar, trocar }: Props & { grupo: Gru
   }
 
   return (
-    <section>
-      <Heading as="h3" size="md" mb="2">
-        {nome}
-      </Heading>
-      <Stack gap="2">
-        {lista.map((a, i) => (
-          <HStack key={a.id} gap="1">
-            <Input
-              key={a.nome}
-              aria-label={`Nome da área ${a.nome}`}
-              defaultValue={a.nome}
-              onBlur={(e) => {
-                const novo = e.target.value.trim()
-                if (!novo) e.target.value = a.nome
-                else if (novo !== a.nome) trocar(a.id, { nome: novo })
-              }}
-              onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-            />
-            <Button size="sm" variant="ghost" disabled={i === 0} aria-label={`Subir ${a.nome}`} onClick={() => mover(i, i - 1)}>
-              ↑
-            </Button>
-            <Button size="sm" variant="ghost" disabled={i === lista.length - 1} aria-label={`Descer ${a.nome}`} onClick={() => mover(i, i + 1)}>
-              ↓
-            </Button>
-            <Button size="sm" variant="ghost" aria-label={`Arquivar ${a.nome}`} onClick={() => trocar(a.id, { arquivada: true })}>
-              Arquivar
-            </Button>
-          </HStack>
-        ))}
-        <HStack
-          as="form"
-          mt="1"
-          onSubmit={(e: React.FormEvent) => {
-            e.preventDefault()
-            if (!nova.trim()) return
-            salvar([...areas, { id: `area-${Date.now().toString(36)}`, nome: nova.trim(), grupo }])
-            setNova("")
-          }}
-        >
-          <Input aria-label={`Nova área em ${nome}`} placeholder="Nova área" value={nova} onChange={(e) => setNova(e.target.value)} />
-          <Button type="submit" variant="outline" disabled={!nova.trim()}>
-            Adicionar
-          </Button>
-        </HStack>
-      </Stack>
-    </section>
+    <Secao titulo={nome}>
+      {lista.length > 0 && (
+        <Lista>
+          {lista.map((a, i) =>
+            a.id === renomeando ? (
+              <Linha key={a.id}>
+                <Renomear
+                  nome={a.nome}
+                  onFechar={(novo) => {
+                    if (novo && novo !== a.nome) trocar(a.id, { nome: novo })
+                    setUltima(a.id)
+                    setRenomeando(undefined)
+                  }}
+                />
+              </Linha>
+            ) : (
+              // Com letra grande ou tela estreita, os botões descem em vez de espremer o nome.
+              <Linha key={a.id} gap="1" wrap="wrap">
+                <Meio minW="7rem">
+                  <Button
+                    autoFocus={a.id === ultima}
+                    size="sm"
+                    variant="plain"
+                    px="0"
+                    gap="1.5"
+                    color="fg"
+                    fontWeight="normal"
+                    textAlign="start"
+                    justifyContent="start"
+                    overflowWrap="anywhere"
+                    aria-label={`Mudar o nome: ${a.nome}`}
+                    onClick={() => setRenomeando(a.id)}
+                  >
+                    {a.nome}
+                    <Icone nome="editar" tamanho="1rem" color="fg.muted" />
+                  </Button>
+                </Meio>
+                <HStack gap="1" ms="auto">
+                  <IconButton size="sm" px="0" variant="ghost" color="fg.muted" disabled={i === 0} aria-label={`Subir ${a.nome}`} onClick={() => mover(i, i - 1)}>
+                    <Icone nome="cima" />
+                  </IconButton>
+                  <IconButton
+                    size="sm"
+                    px="0"
+                    variant="ghost"
+                    color="fg.muted"
+                    disabled={i === lista.length - 1}
+                    aria-label={`Descer ${a.nome}`}
+                    onClick={() => mover(i, i + 1)}
+                  >
+                    <Icone nome="baixo" />
+                  </IconButton>
+                  <Button size="sm" px="2.5" variant="ghost" aria-label={`Arquivar ${a.nome}`} onClick={() => trocar(a.id, { arquivada: true })}>
+                    Arquivar
+                  </Button>
+                </HStack>
+              </Linha>
+            ),
+          )}
+        </Lista>
+      )}
+      <HStack
+        as="form"
+        gap="2.5"
+        onSubmit={(e: React.FormEvent) => {
+          e.preventDefault()
+          if (!nova.trim()) return
+          salvar([...areas, { id: `area-${Date.now().toString(36)}`, nome: nova.trim(), grupo }])
+          setNova("")
+        }}
+      >
+        <Input aria-label={`Nova área em ${nome}`} placeholder="Nova área" value={nova} onChange={(e) => setNova(e.target.value)} />
+        <Button type="submit" variant="outline" disabled={!nova.trim()}>
+          Adicionar
+        </Button>
+      </HStack>
+    </Secao>
+  )
+}
+
+/** Vazio mantém o nome que estava. */
+function Renomear({ nome, onFechar }: { nome: string; onFechar: (novo?: string) => void }) {
+  const [texto, setTexto] = useState(nome)
+  return (
+    <Stack
+      as="form"
+      w="full"
+      gap="2"
+      py="1"
+      onSubmit={(e: React.FormEvent) => {
+        e.preventDefault()
+        onFechar(texto.trim())
+      }}
+    >
+      <Input
+        autoFocus
+        aria-label={`Nome da área ${nome}`}
+        autoComplete="off"
+        value={texto}
+        onChange={(e) => setTexto(e.target.value)}
+        onKeyDown={(e) => e.key === "Escape" && onFechar()}
+      />
+      <HStack gap="2" justify="end">
+        <Button type="button" size="sm" variant="outline" onClick={() => onFechar()}>
+          Cancelar
+        </Button>
+        <Button type="submit" size="sm" disabled={!texto.trim()}>
+          Salvar nome
+        </Button>
+      </HStack>
+    </Stack>
   )
 }

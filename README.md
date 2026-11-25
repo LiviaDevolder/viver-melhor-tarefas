@@ -15,11 +15,11 @@ Testes: `npm test`.
 
 ## Como funciona
 
-- **Visão geral:** um cartão por área, com até 3 tarefas. Toque para ver tudo.
+- **Visão geral:** uma linha (celular) ou um cartão (computador) por área, com a próxima tarefa e quantas faltam. Toque para ver tudo.
 - **Repetição:** *uma vez* (data opcional), *a cada tantos dias* (conta da última vez que fez) ou *todo mês* (aparece 5 dias antes).
 - **Passos:** aparece só o próximo. Nas tarefas que se repetem, voltam zerados.
 - **Me ajuda a começar:** sugere uma tarefa pela energia e pelo tempo, e diz por quê. Tarefa sem energia e tempo preenchidos conta como média e 15 min. Se tiver passos, sugere só o próximo, que cabe em qualquer tempo.
-- **Ajustes:** criar, renomear, reordenar e arquivar áreas.
+- **Ajustes:** tema, sair da conta, e criar, renomear (toque no nome), reordenar e arquivar áreas.
 
 ## Usar no celular (uma vez)
 

@@ -1,7 +1,8 @@
-import { Box, Button, Heading, Stack, Text } from "@chakra-ui/react"
+import { Button, Stack, Text } from "@chakra-ui/react"
 import { useState } from "react"
+import { Cartao, Icone, Secao, Tela } from "viver-melhor-ui"
 import { useAcoes } from "../acoes"
-import { estado, paraFazer } from "../tarefas"
+import { estado, paraFazer, textoSituacao } from "../tarefas"
 import type { Area, Tarefa } from "../tipos"
 import { ItemTarefa } from "./ItemTarefa"
 
@@ -16,49 +17,44 @@ export function PainelArea({ area }: { area: Area }) {
     .sort((a, b) => b.ultimaVez!.localeCompare(a.ultimaVez!) || a.nome.localeCompare(b.nome))
 
   return (
-    <Stack gap="6" maxW="3xl">
-      <Box>
-        <Button asChild size="sm" variant="ghost" ms="-3">
-          <a href="#/">← Visão geral</a>
-        </Button>
-        <Heading as="h2" size="xl">
-          {area.nome}
-        </Heading>
-      </Box>
-      <Lista titulo={`Para fazer (${fazer.length})`} tarefas={fazer}>
-        <Text color="fg.muted">{daArea.length ? "Nada por agora." : "Ainda não tem tarefas aqui."}</Text>
-      </Lista>
-      <Button alignSelf="start" size="sm" variant="outline" onClick={() => nova(area.id)}>
-        + Nova tarefa em {area.nome}
+    <Tela titulo={area.nome} detalhe={textoSituacao(fazer.length, daArea.length)} voltar={{ href: "#/", rotulo: "Início" }} maxW="48rem">
+      <Secao titulo={`Para fazer (${fazer.length})`}>
+        {fazer.length ? (
+          <Tarefas lista={fazer} />
+        ) : (
+          <Cartao>
+            <Text>{daArea.length ? "Nada por agora." : "Ainda não tem tarefas aqui."}</Text>
+          </Cartao>
+        )}
+      </Secao>
+      <Button w="full" variant="outline" onClick={() => nova(area.id)}>
+        <Icone nome="mais" />
+        Nova tarefa em {area.nome}
       </Button>
-      {emDia.length > 0 && <Lista titulo={`Em dia (${emDia.length})`} tarefas={emDia} />}
-      {concluidas.length > 0 && (
-        <Box>
-          <Button size="sm" variant="ghost" ms="-3" aria-expanded={verConcluidas} onClick={() => setVerConcluidas(!verConcluidas)}>
-            {verConcluidas ? "Esconder" : "Ver"} concluídas ({concluidas.length})
-          </Button>
-          {verConcluidas && <Lista titulo="Concluídas" tarefas={concluidas} />}
-        </Box>
+      {emDia.length > 0 && (
+        <Secao titulo={`Em dia (${emDia.length})`}>
+          <Tarefas lista={emDia} />
+        </Secao>
       )}
-    </Stack>
+      {concluidas.length > 0 && (
+        <>
+          <Button w="full" variant="outline" aria-expanded={verConcluidas} onClick={() => setVerConcluidas(!verConcluidas)}>
+            {verConcluidas ? "Esconder" : "Ver"} concluídas ({concluidas.length})
+            <Icone nome={verConcluidas ? "cima" : "baixo"} tamanho="1.125rem" />
+          </Button>
+          {verConcluidas && <Tarefas lista={concluidas} />}
+        </>
+      )}
+    </Tela>
   )
 }
 
-function Lista({ titulo, tarefas, children }: { titulo: string; tarefas: Tarefa[]; children?: React.ReactNode }) {
+function Tarefas({ lista }: { lista: Tarefa[] }) {
   return (
-    <section>
-      <Heading as="h3" size="md" mb="2">
-        {titulo}
-      </Heading>
-      {tarefas.length ? (
-        <Stack as="ul" gap="2">
-          {tarefas.map((t) => (
-            <ItemTarefa key={t.id} tarefa={t} />
-          ))}
-        </Stack>
-      ) : (
-        children
-      )}
-    </section>
+    <Stack as="ul" gap="2.5">
+      {lista.map((t) => (
+        <ItemTarefa key={t.id} tarefa={t} />
+      ))}
+    </Stack>
   )
 }
