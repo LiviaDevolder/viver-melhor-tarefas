@@ -1,6 +1,6 @@
-import { Button, CloseButton, Dialog, Field, HStack, Input, NativeSelect, Portal, Stack, Text, Textarea } from "@chakra-ui/react"
-import { useState } from "react"
-import { Escolha } from "viver-melhor-ui"
+import { Box, Button, Dialog, Field, HStack, IconButton, Input, NativeSelect, Portal, Stack, Text, Textarea } from "@chakra-ui/react"
+import { useRef, useState } from "react"
+import { Escolha, Icone, Linha, Lista, Meio } from "viver-melhor-ui"
 import { useAcoes } from "../acoes"
 import type { Passo, Repeticao, Tarefa } from "../tipos"
 import { CampoData } from "./CampoData"
@@ -45,6 +45,7 @@ export function EditorTarefa(props: {
   const [nota, setNota] = useState(original?.nota ?? "")
   const [mais, setMais] = useState(Boolean(original && (original.energia || original.tempo || original.nota)))
 
+  const campoNome = useRef<HTMLInputElement>(null)
   const pronto = nome.trim() !== "" && areaId !== ""
   // Passo digitado e ainda não adicionado também conta ao salvar.
   const comNovo = () => (novoPasso.trim() ? [...passos, { id: novoId(), texto: novoPasso.trim(), feito: false }] : passos)
@@ -88,6 +89,7 @@ export function EditorTarefa(props: {
       onOpenChange={(e) => !e.open && props.onFechar()}
       // Tocar fora sem querer não descarta o que foi escrito.
       closeOnInteractOutside={false}
+      initialFocusEl={() => campoNome.current}
       size={{ mdDown: "full", md: "lg" }}
       scrollBehavior="inside"
     >
@@ -103,12 +105,15 @@ export function EditorTarefa(props: {
           >
             <Dialog.Header>
               <Dialog.Title>{original ? "Editar tarefa" : "Nova tarefa"}</Dialog.Title>
+              <IconButton type="button" size="sm" px="0" variant="ghost" color="fg.muted" aria-label="Fechar" onClick={props.onFechar}>
+                <Icone nome="fechar" tamanho="1.375rem" />
+              </IconButton>
             </Dialog.Header>
             <Dialog.Body>
               <Stack gap="5">
                 <Field.Root>
                   <Field.Label>O que precisa ser feito</Field.Label>
-                  <Input value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="off" />
+                  <Input ref={campoNome} value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="off" />
                 </Field.Root>
                 <Field.Root>
                   <Field.Label>Área</Field.Label>
@@ -127,7 +132,9 @@ export function EditorTarefa(props: {
                         </optgroup>
                       ))}
                     </NativeSelect.Field>
-                    <NativeSelect.Indicator />
+                    <NativeSelect.Indicator color="fg">
+                      <Icone nome="baixo" tamanho="1.125rem" />
+                    </NativeSelect.Indicator>
                   </NativeSelect.Root>
                 </Field.Root>
 
@@ -150,37 +157,66 @@ export function EditorTarefa(props: {
                   <CampoData titulo="Última vez que fiz (se souber)" max={hoje} valor={ultimaVez} onChange={setUltimaVez} />
                 )}
 
-                <Stack gap="2">
-                  <Text textStyle="sm" fontWeight="medium">
+                <Stack gap="2" role="group" aria-label="Passos">
+                  <Text fontWeight="semibold">
                     Passos (opcional)
                   </Text>
-                  {passos.map((p, i) => (
-                    <HStack key={p.id} gap="1">
-                      <Text w="6" flexShrink="0" color="fg.muted" aria-hidden>
-                        {p.feito ? "✓" : `${i + 1}.`}
+                  {passos.length > 0 && (
+                    <>
+                      <Text textStyle="sm" color="fg.muted">
+                        Toque no texto de um passo para mudar.
                       </Text>
-                      <Input
-                        aria-label={`Passo ${i + 1}${p.feito ? ", feito" : ""}`}
-                        value={p.texto}
-                        onChange={(e) => setPassos(passos.map((x) => (x.id === p.id ? { ...x, texto: e.target.value } : x)))}
-                      />
-                      {p.feito && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => setPassos(passos.map((x) => (x.id === p.id ? { ...x, feito: false } : x)))}
-                        >
-                          Refazer
-                        </Button>
-                      )}
-                      <CloseButton
-                        type="button"
-                        aria-label={`Tirar passo ${i + 1}`}
-                        onClick={() => setPassos(passos.filter((x) => x.id !== p.id))}
-                      />
-                    </HStack>
-                  ))}
+                      <Lista>
+                        {passos.map((p, i) => (
+                          <Linha key={p.id} gap="1">
+                            <Box w="7" flexShrink="0" color="fg.muted" aria-hidden>
+                              {p.feito ? <Icone nome="certo" tamanho="1.125rem" /> : `${i + 1}.`}
+                            </Box>
+                            <Meio>
+                              <Textarea
+                                aria-label={`Passo ${i + 1}${p.feito ? ", feito" : ""}`}
+                                rows={1}
+                                autoresize
+                                variant="subtle"
+                                bg="transparent"
+                                px="1"
+                                display="block"
+                                value={p.texto}
+                                onChange={(e) =>
+                                  setPassos(passos.map((x) => (x.id === p.id ? { ...x, texto: e.target.value.replace(/\n/g, " ") } : x)))
+                                }
+                                // Um passo é uma linha só: Enter não quebra o texto nem fecha a tarefa.
+                                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                              />
+                            </Meio>
+                            {p.feito && (
+                              <Button
+                                type="button"
+                                size="sm"
+                                px="2"
+                                variant="ghost"
+                                aria-label={`Refazer passo ${i + 1}`}
+                                onClick={() => setPassos(passos.map((x) => (x.id === p.id ? { ...x, feito: false } : x)))}
+                              >
+                                Refazer
+                              </Button>
+                            )}
+                            <IconButton
+                              type="button"
+                              size="sm"
+                              px="0"
+                              variant="ghost"
+                              color="fg.muted"
+                              aria-label={`Tirar passo ${i + 1}`}
+                              onClick={() => setPassos(passos.filter((x) => x.id !== p.id))}
+                            >
+                              <Icone nome="fechar" />
+                            </IconButton>
+                          </Linha>
+                        ))}
+                      </Lista>
+                    </>
+                  )}
                   <HStack>
                     <Input
                       aria-label="Novo passo"
@@ -206,12 +242,13 @@ export function EditorTarefa(props: {
                     <Escolha titulo="Tempo que leva" opcoes={TEMPOS} valor={tempo} onChange={setTempo} onLimpar={() => setTempo(null)} />
                     <Field.Root>
                       <Field.Label>Nota</Field.Label>
-                      <Textarea autoresize value={nota} onChange={(e) => setNota(e.target.value)} />
+                      <Textarea autoresize rows={3} value={nota} onChange={(e) => setNota(e.target.value)} />
                     </Field.Root>
                   </>
                 ) : (
-                  <Button type="button" alignSelf="start" size="sm" variant="ghost" ms="-3" onClick={() => setMais(true)}>
+                  <Button type="button" w="full" variant="outline" aria-expanded={false} onClick={() => setMais(true)}>
                     Energia, tempo e nota (opcional)
+                    <Icone nome="baixo" tamanho="1.125rem" />
                   </Button>
                 )}
               </Stack>
@@ -221,6 +258,7 @@ export function EditorTarefa(props: {
                 <Button
                   type="button"
                   variant="ghost"
+                  px="2.5"
                   me="auto"
                   onClick={() => {
                     props.onApagar(original)

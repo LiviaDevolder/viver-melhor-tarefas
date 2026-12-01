@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { duracaoAviso } from "./aviso"
-import { diaDoMes, paraData } from "./datas"
+import { diaDoMes, paraData, porExtenso } from "./datas"
 import { motivo, sugerir } from "./sugestao"
-import { antes, concluir, estado, reabrir, textoTempo } from "./tarefas"
+import { antes, concluir, estado, reabrir, textoSituacao, textoTempo } from "./tarefas"
 import type { Tarefa } from "./tipos"
 
 const HOJE = "2026-11-23"
@@ -114,4 +114,11 @@ describe("aviso", () => {
     expect(d(40, () => {})).toBe(d(40) + 3000)
     expect(d(1000)).toBe(15_000)
   })
+})
+
+it("textos da tela inicial", () => {
+  expect(porExtenso("2026-11-24")).toBe("terça-feira, 24 de novembro")
+  expect(textoSituacao(3, 5)).toBe("3 para fazer")
+  expect(textoSituacao(0, 5)).toBe("em dia")
+  expect(textoSituacao(0, 0)).toBe("sem tarefas")
 })

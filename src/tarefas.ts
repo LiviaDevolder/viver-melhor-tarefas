@@ -105,3 +105,6 @@ export const paraFazer = (tarefas: Tarefa[], hoje: Data) =>
   tarefas.filter((t) => estado(t, hoje) === "fazer").sort(compararPrioridade(hoje))
 
 export const textoContagem = (n: number) => `${n} para fazer`
+
+export const textoSituacao = (fazer: number, total: number) =>
+  fazer ? textoContagem(fazer) : total ? "em dia" : "sem tarefas"

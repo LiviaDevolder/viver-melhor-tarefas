@@ -1,4 +1,5 @@
-import { Box, Button, Heading, HStack, Stack, Text } from "@chakra-ui/react"
+import { Button, HStack, Text } from "@chakra-ui/react"
+import { Secao, Tela } from "viver-melhor-ui"
 import { useCompras } from "../acoesCompras"
 import { SECOES } from "../compras"
 import { GradeItens, QuadradoItem } from "./QuadradoItem"
@@ -11,29 +12,17 @@ export function CatalogoCompras() {
   })).filter((s) => s.itens.length > 0)
 
   return (
-    <Stack gap="5" maxW="3xl">
-      <Box>
-        <Button asChild size="sm" variant="ghost" ms="-3">
-          <a href="#/compras">← Compras</a>
-        </Button>
-        <HStack justify="space-between" align="baseline">
-          <Heading as="h2" size="xl">
-            Catálogo
-          </Heading>
-          <Text textStyle="sm" color="fg.muted">
-            escuro = já na lista
-          </Text>
-        </HStack>
-      </Box>
-
+    <Tela titulo="Catálogo" detalhe="Escuro = já está na lista. Segure um item para mudar o lugar, a seção ou o ícone." voltar={{ href: "#/compras", rotulo: "Compras" }} maxW="48rem">
       {/* Botões e não links: o endereço (#/...) é a tela, não um ponto da página. */}
-      <HStack as="nav" aria-label="Seções" wrap="wrap" gap="1.5">
+      <HStack as="nav" aria-label="Seções" wrap="wrap" gap="2">
         {secoes.map((s) => (
           <Button
             key={s.id}
             size="sm"
+            minH="11"
             rounded="full"
             variant="outline"
+            bg="bg.panel"
             onClick={() => document.getElementById(`secao-${s.id}`)?.scrollIntoView({ block: "start" })}
           >
             {s.nome}
@@ -42,20 +31,17 @@ export function CatalogoCompras() {
       </HStack>
 
       {secoes.map((s) => (
-        <section key={s.id} id={`secao-${s.id}`} style={{ scrollMarginTop: "1rem" }}>
-          <Heading as="h3" size="md" mb="2">
-            {s.nome}
-          </Heading>
+        <Secao key={s.id} id={`secao-${s.id}`} titulo={s.nome} scrollMarginTop="4">
           <GradeItens>
             {s.itens.map((i) => (
               <QuadradoItem key={i.id} item={i} onToque={() => (i.naLista ? comprar(i) : porNaLista(i))} onDetalhe={() => abrir(i)} />
             ))}
           </GradeItens>
-        </section>
+        </Secao>
       ))}
       <Text textStyle="sm" color="fg.muted">
-        Segure um item para mudar o lugar, a seção ou o ícone.
+        Não achou? Digite o nome na busca da lista de compras para criar.
       </Text>
-    </Stack>
+    </Tela>
   )
 }

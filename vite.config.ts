@@ -10,7 +10,8 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       // O login do Firebase mora em /__/auth: o cache não pode responder no lugar dele.
-      workbox: { navigateFallbackDenylist: [/^\/__\//] },
+      // woff2: a fonte também precisa abrir sem internet.
+      workbox: { navigateFallbackDenylist: [/^\/__\//], globPatterns: ["**/*.{js,css,html,woff2}"] },
       manifest: {
         name: "Tarefas",
         short_name: "Tarefas",

@@ -25,6 +25,12 @@ export function curta(data: Data, hoje: Data) {
   return a === hoje.slice(0, 4) ? `${d}/${m}` : `${d}/${m}/${a}`
 }
 
+/** "terça-feira, 24 de novembro" */
+export function porExtenso(data: Data) {
+  const [a, m, d] = data.split("-").map(Number)
+  return new Date(a, m - 1, d).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })
+}
+
 export function haQuanto(data: Data, hoje: Data) {
   const n = diasEntre(data, hoje)
   if (n <= 0) return "hoje"

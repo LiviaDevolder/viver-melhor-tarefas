@@ -1,8 +1,9 @@
-import { Box, Button, Heading, HStack, Input, InputGroup, Stack, Text } from "@chakra-ui/react"
-import { Search } from "lucide-react"
+import { Box, Button, HStack, Input, InputGroup, Stack, Text } from "@chakra-ui/react"
 import { useState } from "react"
+import { BotaoEscolha, Cartao, Icone, Secao, Tela } from "viver-melhor-ui"
 import { useCompras } from "../acoesCompras"
 import { buscar, existe, lugarDe, naLista, porLugar, recentes, sugerirIcone, textoContagemCompras } from "../compras"
+import type { ItemCompra } from "../tipos"
 import { IconeItem } from "./IconeItem"
 import { GradeItens, QuadradoItem } from "./QuadradoItem"
 
@@ -18,7 +19,7 @@ export function ListaCompras() {
   // Um lugar arquivado enquanto filtrado volta para "Tudo".
   const lugarFiltro = lugares.find((l) => l.id === escolhido)
   const filtro = lugarFiltro ? escolhido : TUDO
-  const doFiltro = (i: (typeof itens)[number]) => filtro === TUDO || lugarDe(i, lugares) === filtro
+  const doFiltro = (i: ItemCompra) => filtro === TUDO || lugarDe(i, lugares) === filtro
 
   const grupos = porLugar(lista.filter(doFiltro), lugares)
   const ultimos = recentes(itens.filter(doFiltro))
@@ -34,7 +35,7 @@ export function ListaCompras() {
     setBusca("")
   }
 
-  const quadrado = (i: (typeof itens)[number], grande = false) => (
+  const quadrado = (i: ItemCompra, grande = false) => (
     <QuadradoItem
       key={i.id}
       item={i}
@@ -46,24 +47,12 @@ export function ListaCompras() {
   )
 
   return (
-    <Stack gap="5" maxW="3xl">
-      <Box>
-        <Button asChild size="sm" variant="ghost" ms="-3">
-          <a href="#/">← Visão geral</a>
-        </Button>
-        <HStack justify="space-between" align="baseline">
-          <Heading as="h2" size="xl">
-            Compras
-          </Heading>
-          <Text textStyle="sm" color="fg.muted">
-            {textoContagemCompras(lista.length)}
-          </Text>
-        </HStack>
-      </Box>
-
+    <Tela titulo="Compras" detalhe={textoContagemCompras(lista.length)} maxW="48rem">
       <form onSubmit={enviar}>
-        <InputGroup startElement={<Search size={18} aria-hidden />}>
+        <InputGroup startElement={<Icone nome="buscar" tamanho="1.25rem" />}>
           <Input
+            size="lg"
+            bg="bg.panel"
             aria-label="Adicionar ou buscar item"
             placeholder="Adicionar ou buscar item"
             value={busca}
@@ -76,25 +65,21 @@ export function ListaCompras() {
       </form>
 
       {busca.trim() ? (
-        <Stack gap="4">
+        <>
           {resultados.length > 0 && (
-            <section>
-              <Heading as="h3" size="sm" mb="2">
-                No catálogo
-              </Heading>
+            <Secao titulo="No catálogo" ajuda="Toque para pôr ou tirar da lista. Enter põe o primeiro.">
               <GradeItens>{resultados.map((i) => quadrado(i))}</GradeItens>
-              <Text mt="2" textStyle="sm" color="fg.muted">
-                Toque para pôr ou tirar da lista. Enter põe o primeiro.
-              </Text>
-            </section>
+            </Secao>
           )}
           {podeCriar && (
             <Button
               variant="outline"
               borderStyle="dashed"
+              bg="bg.panel"
               justifyContent="start"
               h="auto"
               py="3"
+              gap="3"
               whiteSpace="normal"
               textAlign="start"
               onClick={() => {
@@ -118,92 +103,73 @@ export function ListaCompras() {
               Criar “{busca.trim()}” como item novo
             </Button>
           )}
-        </Stack>
+        </>
       ) : (
         <>
-          <HStack as="nav" aria-label="Onde comprar" wrap="wrap" gap="1.5">
+          <HStack as="nav" aria-label="Onde comprar" wrap="wrap" gap="2">
             {[{ id: TUDO, nome: "Tudo" }, ...lugares].map((l) => {
               const n = lista.filter((i) => l.id === TUDO || lugarDe(i, lugares) === l.id).length
               if (l.id !== TUDO && n === 0 && filtro !== l.id) return null
-              const ativo = filtro === l.id
               return (
-                <Button
-                  key={l.id}
-                  size="sm"
-                  rounded="full"
-                  variant={ativo ? "solid" : "outline"}
-                  aria-pressed={ativo}
-                  onClick={() => setFiltro(l.id)}
-                >
+                <BotaoEscolha key={l.id} marcado={filtro === l.id} minH="11" rounded="full" onClick={() => setFiltro(l.id)}>
                   {l.nome}
                   <Text as="span" fontWeight="normal" opacity={0.85}>
                     {n}
                   </Text>
-                </Button>
+                </BotaoEscolha>
               )
             })}
-            <Button asChild size="sm" variant="ghost" aria-label="Editar lugares de compra">
+            <Button asChild size="sm" minH="11" variant="ghost" aria-label="Editar lugares de compra">
               <a href="#/ajustes">Editar</a>
             </Button>
           </HStack>
 
-          <section>
-            <HStack justify="space-between" mb="2">
-              <Heading as="h3" size="md">
-                Para comprar
-              </Heading>
-              {lista.length > 0 && (
+          <Secao
+            titulo="Para comprar"
+            ajuda={editando ? "Toque num item para mudar o detalhe, o lugar ou o ícone. Segurar o item também abre." : undefined}
+            valor={
+              lista.length > 0 && (
                 <Button size="sm" variant="ghost" aria-pressed={editando} onClick={() => setEditando(!editando)}>
                   {editando ? "Pronto" : "Editar itens"}
                 </Button>
-              )}
-            </HStack>
-            {editando && (
-              <Text mb="2" textStyle="sm" color="fg.muted">
-                Toque num item para mudar o detalhe, o lugar ou o ícone. Segurar o item também abre.
-              </Text>
-            )}
+              )
+            }
+          >
             {grupos.length ? (
               <Stack gap="4">
                 {grupos.map((g) => (
                   <Box key={g.lugar.id}>
                     {filtro === TUDO && (
-                      <Heading as="h4" textStyle="xs" fontWeight="semibold" color="fg.muted" textTransform="uppercase" letterSpacing="wide" mb="1.5">
+                      <Text as="h3" textStyle="xs" fontWeight="semibold" color="fg.muted" textTransform="uppercase" letterSpacing="wide" mb="1.5">
                         {g.lugar.nome}
-                      </Heading>
+                      </Text>
                     )}
                     <GradeItens>{g.itens.map((i) => quadrado(i, true))}</GradeItens>
                   </Box>
                 ))}
               </Stack>
             ) : (
-              <Text p="5" borderWidth="1px" borderStyle="dashed" borderColor="border.controle" rounded="xl" textStyle="sm" color="fg.muted" textAlign="center">
-                {lugarFiltro
-                  ? `Nada para comprar em ${lugarFiltro.nome.toLowerCase()}.`
-                  : "Nada para comprar. Toque num item dos recentes ou busque acima."}
-              </Text>
+              <Cartao>
+                <Text color="fg.muted">
+                  {lugarFiltro
+                    ? `Nada para comprar em ${lugarFiltro.nome.toLowerCase()}.`
+                    : "Nada para comprar. Toque num item dos recentes ou busque acima."}
+                </Text>
+              </Cartao>
             )}
-          </section>
+          </Secao>
 
           {ultimos.length > 0 && (
-            <section>
-              <HStack justify="space-between" align="baseline" mb="2">
-                <Heading as="h3" size="md">
-                  Recentes
-                </Heading>
-                <Text textStyle="sm" color="fg.muted">
-                  toque para pôr na lista
-                </Text>
-              </HStack>
+            <Secao titulo="Recentes" ajuda="Toque para pôr na lista.">
               <GradeItens>{ultimos.map((i) => quadrado(i))}</GradeItens>
-            </section>
+            </Secao>
           )}
 
-          <Button asChild variant="outline">
+          <Button asChild w="full" variant="outline" bg="bg.panel">
             <a href="#/compras/catalogo">Ver catálogo por seção</a>
           </Button>
         </>
       )}
-    </Stack>
+    </Tela>
   )
 }
