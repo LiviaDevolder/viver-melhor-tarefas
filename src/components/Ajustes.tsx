@@ -1,18 +1,22 @@
-import { Button, HStack, IconButton, Input, Stack } from "@chakra-ui/react"
-import { useState } from "react"
-import { Icone, Linha, Lista, Meio, Secao, SeletorTema, Tela } from "viver-melhor-ui"
-import type { Area, Grupo } from "../tipos"
+import { Button, Checkbox, HStack, IconButton, Input, Stack, Text } from "@chakra-ui/react"
+import { useEffect, useState } from "react"
+import { Cartao, Icone, Linha, Lista, Meio, Secao, SeletorTema, Tela } from "viver-melhor-ui"
+import { lerLimite } from "../tarefas"
+import { type Area, type Grupo, LIMITE_FIXADAS_PADRAO, type LimiteFixadas } from "../tipos"
 import { GRUPOS } from "./VisaoGeral"
 
 type Props = { areas: Area[]; salvar: (areas: Area[]) => void }
 
-export function Ajustes({ areas, salvar, onSair }: Props & { onSair: () => void }) {
+type PropsLimite = { limiteFixadas: LimiteFixadas; salvarLimiteFixadas: (limite: LimiteFixadas) => void }
+
+export function Ajustes({ areas, salvar, limiteFixadas, salvarLimiteFixadas, onSair }: Props & PropsLimite & { onSair: () => void }) {
   const arquivadas = areas.filter((a) => a.arquivada)
   const trocar = (id: string, campos: Partial<Area>) => salvar(areas.map((a) => (a.id === id ? { ...a, ...campos } : a)))
 
   return (
     <Tela titulo="Ajustes" maxW="40rem">
       <SeletorTema />
+      <LimiteDeFixadas limiteFixadas={limiteFixadas} salvarLimiteFixadas={salvarLimiteFixadas} />
       <Secao titulo="Áreas" ajuda="Toque no nome para mudar. Arquivar esconde a área e suas tarefas, sem apagar nada." />
       {GRUPOS.map((g) => (
         <GrupoAreas key={g.id} grupo={g.id} nome={g.nome} areas={areas} salvar={salvar} trocar={trocar} />
@@ -164,5 +168,94 @@ function Renomear({ nome, onFechar }: { nome: string; onFechar: (novo?: string) 
         </Button>
       </HStack>
     </Stack>
+  )
+}
+
+/** Um número a partir de 1, digitado ou nos botões, ou sem limite. Salva a cada número válido. */
+function LimiteDeFixadas({ limiteFixadas: limite, salvarLimiteFixadas: salvar }: PropsLimite) {
+  const semLimite = limite === null
+  const [texto, setTexto] = useState(String(limite ?? LIMITE_FIXADAS_PADRAO))
+  const digitado = lerLimite(texto)
+
+  // Mudou em outro aparelho: o campo acompanha, a menos que seja o mesmo número.
+  useEffect(() => {
+    if (limite !== null) setTexto((t) => (lerLimite(t) === limite ? t : String(limite)))
+  }, [limite])
+
+  function mudar(novo: string) {
+    setTexto(novo)
+    const n = lerLimite(novo)
+    if (n !== undefined && n !== limite) salvar(n)
+  }
+  const base = digitado ?? limite ?? LIMITE_FIXADAS_PADRAO
+  const erro = !semLimite && digitado === undefined
+
+  const ajuda = semLimite
+    ? "Sem limite: tudo que você fixar aparece no topo. Se a lista crescer muito, o destaque perde a força."
+    : erro
+      ? `Enquanto isso, continua valendo ${limite}.`
+      : digitado === 1
+        ? "Só 1 por vez: a tarefa mais importante, sozinha no topo."
+        : digitado! > 7
+          ? `Até ${digitado} por vez. Com muitas fixadas, a tela inicial fica longa e o destaque perde a força.`
+          : `Até ${digitado} por vez. Quando chegar no limite, solte uma para fixar outra.`
+
+  return (
+    <Secao titulo="Tarefas fixadas" ajuda={'Quantas tarefas podem ficar no topo de "O que fazer" ao mesmo tempo.'}>
+      <Cartao>
+        <Stack gap="4">
+          <Stack gap="2">
+            <Text asChild fontWeight="bold">
+              <label htmlFor="limite-fixadas">Limite</label>
+            </Text>
+            <HStack gap="2" wrap="wrap">
+              <IconButton variant="outline" disabled={semLimite} aria-label="Diminuir o limite" onClick={() => mudar(String(Math.max(1, base - 1)))}>
+                <Icone nome="menos" />
+              </IconButton>
+              <Input
+                id="limite-fixadas"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                step={1}
+                w="5.5rem"
+                textAlign="center"
+                fontWeight="bold"
+                fontSize="lg"
+                disabled={semLimite}
+                aria-invalid={erro || undefined}
+                aria-describedby="ajuda-limite-fixadas"
+                value={texto}
+                onChange={(e) => mudar(e.target.value)}
+              />
+              <IconButton variant="outline" disabled={semLimite} aria-label="Aumentar o limite" onClick={() => mudar(String(base + 1))}>
+                <Icone nome="mais" />
+              </IconButton>
+              <Text color="fg.muted">tarefas</Text>
+            </HStack>
+            {erro && (
+              <Text role="alert" textStyle="sm" color="red.fg">
+                Escreva um número a partir de 1.
+              </Text>
+            )}
+          </Stack>
+          <Checkbox.Root
+            checked={semLimite}
+            onCheckedChange={(e) => salvar(e.checked ? null : (digitado ?? LIMITE_FIXADAS_PADRAO))}
+            borderTopWidth="1px"
+            borderColor="border.subtle"
+            pt="3"
+            minH="11"
+          >
+            <Checkbox.HiddenInput />
+            <Checkbox.Control />
+            <Checkbox.Label>Sem limite</Checkbox.Label>
+          </Checkbox.Root>
+          <Text id="ajuda-limite-fixadas" textStyle="sm" color="colorPalette.fg" bg="colorPalette.subtle" borderRadius="md" px="3" py="2.5">
+            {ajuda}
+          </Text>
+        </Stack>
+      </Cartao>
+    </Secao>
   )
 }
