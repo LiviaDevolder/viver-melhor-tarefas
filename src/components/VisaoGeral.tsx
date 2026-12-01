@@ -2,6 +2,7 @@ import { Heading, SimpleGrid, Stack } from "@chakra-ui/react"
 import { useAcoes } from "../acoes"
 import type { Grupo } from "../tipos"
 import { CartaoArea } from "./CartaoArea"
+import { CartaoCompras } from "./CartaoCompras"
 
 export const GRUPOS: { id: Grupo; nome: string }[] = [
   { id: "casa", nome: "Casa" },
@@ -21,6 +22,7 @@ export function VisaoGeral() {
               {g.nome}
             </Heading>
             <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap="3">
+              {g.id === "casa" && <CartaoCompras />}
               {lista.map((a) => (
                 <CartaoArea key={a.id} area={a} />
               ))}

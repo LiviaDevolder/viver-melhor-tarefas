@@ -2,17 +2,22 @@ import { Box, Button, Container, Heading, HStack, Stack, Text } from "@chakra-ui
 import { useCallback, useState } from "react"
 import { Cabecalho, Mensagem } from "viver-melhor-ui"
 import { type Acoes, ContextoAcoes } from "./acoes"
+import { type AcoesCompras, ContextoCompras, semId } from "./acoesCompras"
 import type { Aviso } from "./aviso"
 import { Ajustes } from "./components/Ajustes"
 import { BarraAviso } from "./components/BarraAviso"
+import { CatalogoCompras } from "./components/CatalogoCompras"
 import { Comecar } from "./components/Comecar"
+import { DetalheItem } from "./components/DetalheItem"
 import { EditorTarefa, type Rascunho } from "./components/EditorTarefa"
+import { ListaCompras } from "./components/ListaCompras"
 import { PainelArea } from "./components/PainelArea"
 import { VisaoGeral } from "./components/VisaoGeral"
 import { entrar, sair, useDados, useHoje, useRota, useUsuario } from "./dados"
 import { usandoEmulador } from "./firebase"
+import { CATALOGO, juntar, sugerirIcone } from "./compras"
 import { antes, concluir, reabrir } from "./tarefas"
-import type { Tarefa } from "./tipos"
+import type { ItemCompra, Tarefa } from "./tipos"
 
 export default function App() {
   const usuario = useUsuario()
@@ -42,6 +47,7 @@ function Logado({ uid }: { uid: string }) {
   const rota = useRota()
   const [editando, setEditando] = useState<Rascunho>()
   const [comecando, setComecando] = useState(false)
+  const [itemAberto, setItemAberto] = useState<ItemCompra>()
 
   const fechar = () => setAviso(undefined)
   const barra = aviso && <BarraAviso aviso={aviso} onFechar={fechar} />
@@ -51,7 +57,7 @@ function Logado({ uid }: { uid: string }) {
     </Box>
   )
 
-  if (!dados.tarefas || !dados.areas)
+  if (!dados.tarefas || !dados.areas || !dados.compras || !dados.lugares)
     return (
       <>
         <Mensagem>Carregando…</Mensagem>
@@ -80,6 +86,37 @@ function Logado({ uid }: { uid: string }) {
       setAviso({ texto: `Passo feito: ${p.texto}`, desfazer: () => dados.mudar(t.id, { passos: t.passos }) })
     },
   }
+  const itens = juntar(dados.compras)
+  const lugares = dados.lugares.filter((l) => !l.arquivado)
+  const compras: AcoesCompras = {
+    itens,
+    lugares,
+    // Grava o item inteiro: um item do catálogo pode ainda não existir no banco.
+    porNaLista: (i) => dados.gravarItem(i.id, { ...semId(i), naLista: true, mexidoEm: Date.now() }),
+    comprar: (i) => {
+      dados.gravarItem(i.id, { ...semId(i), naLista: false, detalhe: "", mexidoEm: Date.now() })
+      setAviso({
+        texto: `Comprado: ${i.nome}`,
+        desfazer: () => dados.gravarItem(i.id, { naLista: true, detalhe: i.detalhe, mexidoEm: i.mexidoEm }),
+      })
+    },
+    criar: (nome, lugarId) =>
+      dados.criarItem({ nome, icone: sugerirIcone(nome), secao: "outros", lugarId, detalhe: "", naLista: true, mexidoEm: Date.now() }),
+    abrir: (i) => {
+      fechar()
+      setItemAberto(i)
+    },
+  }
+  const esquecer = (i: ItemCompra) => {
+    const doCatalogo = CATALOGO.some((c) => c.id === i.id)
+    if (doCatalogo) dados.gravarItem(i.id, { mexidoEm: 0 })
+    else dados.apagarItem(i.id)
+    setAviso({
+      texto: doCatalogo ? `Saiu dos recentes: ${i.nome}` : `Apagado: ${i.nome}`,
+      desfazer: () => dados.gravarItem(i.id, semId(i)),
+    })
+  }
+
   const apagar = (t: Tarefa) => {
     dados.apagar(t.id)
     setAviso({ texto: `Apagada: ${t.nome}`, desfazer: () => dados.restaurar(t) })
@@ -87,9 +124,12 @@ function Logado({ uid }: { uid: string }) {
 
   const areaAberta = areas.find((a) => rota === `#/area/${a.id}`)
   const ajustes = rota === "#/ajustes"
+  const listaCompras = rota === "#/compras"
+  const catalogo = rota === "#/compras/catalogo"
 
   return (
     <ContextoAcoes.Provider value={acoes}>
+      <ContextoCompras.Provider value={compras}>
       <Cabecalho nome="Tarefas" href="#/" detalhe={usandoEmulador && "modo teste"}>
         <Button
           size="sm"
@@ -108,8 +148,12 @@ function Logado({ uid }: { uid: string }) {
       <Container as="main" maxW="6xl" px={{ base: "4", md: "6" }} pt="4" pb="28">
         {areaAberta ? (
           <PainelArea area={areaAberta} />
+        ) : listaCompras ? (
+          <ListaCompras />
+        ) : catalogo ? (
+          <CatalogoCompras />
         ) : ajustes ? (
-          <Ajustes areas={dados.areas} salvar={dados.salvarAreas} />
+          <Ajustes areas={dados.areas} salvar={dados.salvarAreas} lugares={dados.lugares} salvarLugares={dados.salvarLugares} />
         ) : (
           <>
             <VisaoGeral />
@@ -138,8 +182,19 @@ function Logado({ uid }: { uid: string }) {
           onApagar={apagar}
         />
       )}
-      {/* Com a tarefa aberta o aviso espera: por cima da janela ele não receberia o toque. */}
-      {!comecando && !editando && barraAviso}
+      {itemAberto && (
+        <DetalheItem
+          // O item pode ter mudado em outro aparelho desde que foi aberto.
+          item={itens.find((i) => i.id === itemAberto.id) ?? itemAberto}
+          lugares={lugares}
+          onFechar={() => setItemAberto(undefined)}
+          onSalvar={(campos) => dados.gravarItem(itemAberto.id, { ...semId(itens.find((i) => i.id === itemAberto.id) ?? itemAberto), ...campos })}
+          onEsquecer={() => esquecer(itens.find((i) => i.id === itemAberto.id) ?? itemAberto)}
+        />
+      )}
+      {/* Com a tarefa ou o item aberto o aviso espera: por cima da janela ele não receberia o toque. */}
+      {!comecando && !editando && !itemAberto && barraAviso}
+      </ContextoCompras.Provider>
     </ContextoAcoes.Provider>
   )
 }

@@ -3,7 +3,7 @@ import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc } from "fireb
 import { useEffect, useState } from "react"
 import { paraData } from "./datas"
 import { auth, db } from "./firebase"
-import { AREAS_INICIAIS, type Area, type Tarefa } from "./tipos"
+import { AREAS_INICIAIS, type Area, type ItemCompra, LUGARES_INICIAIS, type Lugar, type Tarefa } from "./tipos"
 
 export function useUsuario() {
   const [usuario, setUsuario] = useState<User | null>()
@@ -38,12 +38,26 @@ export interface Dados {
   /** Devolve uma tarefa apagada. */
   restaurar: (t: Tarefa) => void
   salvarAreas: (areas: Area[]) => void
+  /** Só os itens já usados; junte com o catálogo (compras.ts). */
+  compras?: ItemCompra[]
+  lugares?: Lugar[]
+  /** Grava os campos informados, criando o item se ele ainda não existir (item do catálogo usado pela primeira vez). */
+  gravarItem: (id: string, campos: Partial<Omit<ItemCompra, "id">>) => void
+  /** Item novo, criado pela pessoa. Devolve o id. */
+  criarItem: (item: Omit<ItemCompra, "id">) => string
+  apagarItem: (id: string) => void
+  salvarLugares: (lugares: Lugar[]) => void
 }
 
-/** Cada tarefa é um documento em users/{uid}/tarefas; as áreas ficam juntas em ajustes/areas. */
+/**
+ * Cada tarefa é um documento em users/{uid}/tarefas; as áreas ficam juntas em ajustes/areas.
+ * Itens de compra em users/{uid}/compras; os lugares em ajustes/lugares.
+ */
 export function useDados(uid: string, onErro: (mensagem: string) => void): Dados {
   const [tarefas, setTarefas] = useState<Tarefa[]>()
   const [areas, setAreas] = useState<Area[]>()
+  const [compras, setCompras] = useState<ItemCompra[]>()
+  const [lugares, setLugares] = useState<Lugar[]>()
 
   useEffect(() => {
     const falhou = () => onErro("Não consegui ler seus dados. Tente recarregar a página.")
@@ -57,13 +71,26 @@ export function useDados(uid: string, onErro: (mensagem: string) => void): Dados
       (s) => setAreas(s.exists() ? (s.data().lista as Area[]) : AREAS_INICIAIS),
       falhou,
     )
+    const c = onSnapshot(
+      collection(db, "users", uid, "compras"),
+      (s) => setCompras(s.docs.map((d) => ({ ...(d.data() as Omit<ItemCompra, "id">), id: d.id }))),
+      falhou,
+    )
+    const l = onSnapshot(
+      doc(db, "users", uid, "ajustes", "lugares"),
+      (s) => setLugares(s.exists() ? (s.data().lista as Lugar[]) : LUGARES_INICIAIS),
+      falhou,
+    )
     return () => {
       a()
       b()
+      c()
+      l()
     }
   }, [uid, onErro])
 
   const ref = (id: string) => doc(db, "users", uid, "tarefas", id)
+  const refItem = (id: string) => doc(db, "users", uid, "compras", id)
   // Sem internet a gravação fica na fila e não dá erro; isto é só para falha de verdade.
   const gravar = (p: Promise<void>) => void p.catch(() => onErro("Não consegui salvar a última mudança."))
 
@@ -75,6 +102,16 @@ export function useDados(uid: string, onErro: (mensagem: string) => void): Dados
     apagar: (id) => gravar(deleteDoc(ref(id))),
     restaurar: ({ id, ...t }) => gravar(setDoc(ref(id), t)),
     salvarAreas: (lista) => gravar(setDoc(doc(db, "users", uid, "ajustes", "areas"), { lista })),
+    compras,
+    lugares,
+    gravarItem: (id, campos) => gravar(setDoc(refItem(id), campos, { merge: true })),
+    criarItem: (item) => {
+      const novo = doc(collection(db, "users", uid, "compras"))
+      gravar(setDoc(novo, item))
+      return novo.id
+    },
+    apagarItem: (id) => gravar(deleteDoc(refItem(id))),
+    salvarLugares: (lista) => gravar(setDoc(doc(db, "users", uid, "ajustes", "lugares"), { lista })),
   }
 }
 

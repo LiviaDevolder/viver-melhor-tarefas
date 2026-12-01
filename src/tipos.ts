@@ -39,6 +39,54 @@ export interface Tarefa {
   criadaEm: Data
 }
 
+/** Onde se compra: os filtros da lista de compras. Configurável nos Ajustes. */
+export interface Lugar {
+  id: string
+  nome: string
+  arquivado?: boolean
+}
+
+export type Secao =
+  | "hortifruti"
+  | "padaria"
+  | "laticinios"
+  | "carnes"
+  | "despensa"
+  | "congelados"
+  | "bebidas"
+  | "limpeza"
+  | "higiene"
+  | "farmacia"
+  | "pet"
+  | "casa"
+  | "outros"
+
+/**
+ * Um item já usado alguma vez: na lista ou nos recentes. Os itens do catálogo
+ * que nunca foram usados não ficam salvos. Itens do catálogo usam o id do
+ * catálogo como id do documento.
+ */
+export interface ItemCompra {
+  id: string
+  nome: string
+  /** Chave de ICONES. */
+  icone: string
+  secao: Secao
+  lugarId: string
+  /** "2 caixas", "desnatado". Some quando compra. */
+  detalhe: string
+  naLista: boolean
+  /** Quando entrou ou saiu da lista (ms), para ordenar os recentes. 0 = nunca usado. */
+  mexidoEm: number
+}
+
+export const LUGARES_INICIAIS: Lugar[] = [
+  { id: "mercado", nome: "Mercado" },
+  { id: "farmacia", nome: "Farmácia" },
+  { id: "pet", nome: "Pet shop" },
+  { id: "casa", nome: "Casa e construção" },
+]
+
 export const AREAS_INICIAIS: Area[] = [
   { id: "cozinha", nome: "Cozinha", grupo: "casa" },
   { id: "lavanderia", nome: "Lavanderia", grupo: "casa" },

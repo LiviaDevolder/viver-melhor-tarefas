@@ -19,7 +19,8 @@ Testes: `npm test`.
 - **Repetição:** *uma vez* (data opcional), *a cada tantos dias* (conta da última vez que fez) ou *todo mês* (aparece 5 dias antes).
 - **Passos:** aparece só o próximo. Nas tarefas que se repetem, voltam zerados.
 - **Me ajuda a começar:** sugere uma tarefa pela energia e pelo tempo, e diz por quê. Tarefa sem energia e tempo preenchidos conta como média e 15 min. Se tiver passos, sugere só o próximo, que cabe em qualquer tempo.
-- **Ajustes:** criar, renomear, reordenar e arquivar áreas.
+- **Compras:** quadrados com ícone. Tocar num item da lista = comprei (vai para os recentes, com "Desfazer"); tocar num recente põe de volta. Segurar o item (ou botão direito, ou "Editar itens") abre o detalhe: o que comprar, onde, seção e ícone. A busca acha no catálogo ou cria um item novo. Filtros por lugar (mercado, farmácia…); o que se compra pensando, como uma cortina nova, é tarefa, não item.
+- **Ajustes:** criar, renomear, reordenar e arquivar áreas e lugares de compra. Itens de um lugar arquivado aparecem no primeiro lugar.
 
 ## Usar no celular (uma vez)
 

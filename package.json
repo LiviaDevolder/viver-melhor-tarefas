@@ -14,6 +14,7 @@
     "@chakra-ui/react": "^3.38.0",
     "@emotion/react": "^11.14.0",
     "firebase": "^13.4.0",
+    "lucide-react": "^1.84.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "viver-melhor-ui": "github:LiviaDevolder/viver-melhor-ui#v0.1.0"
