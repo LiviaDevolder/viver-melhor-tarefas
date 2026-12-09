@@ -12,7 +12,8 @@ import { VisaoGeral } from "./components/VisaoGeral"
 import { entrar, sair, useDados, useHoje, useRota, useUsuario } from "./dados"
 import { useEditor } from "./editor"
 import { usandoEmulador } from "./firebase"
-import { antes, cabeMaisUma, concluir, reabrir } from "./tarefas"
+import { useContadorNoIcone } from "./contador"
+import { antes, cabeMaisUma, concluir, contarNoIcone, reabrir } from "./tarefas"
 import type { Tarefa } from "./tipos"
 
 export default function App() {
@@ -47,6 +48,10 @@ function Logado({ uid }: { uid: string }) {
   const { editando, abrirEditor, fecharEditor } = useEditor()
 
   const fechar = () => setAviso(undefined)
+
+  // Só conta tarefas de áreas não arquivadas, como o resto da tela.
+  const areasVisiveis = new Set(dados.areas?.filter((a) => !a.arquivada).map((a) => a.id))
+  useContadorNoIcone(contarNoIcone(dados.tarefas?.filter((t) => areasVisiveis.has(t.areaId)) ?? [], hoje))
 
   if (!dados.tarefas || !dados.areas)
     return (

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { duracaoAviso } from "./aviso"
 import { diaDoMes, paraData, porExtenso } from "./datas"
 import { motivo, sugerir } from "./sugestao"
-import { antes, cabeMaisUma, concluir, estado, fixadas, lerLimite, reabrir, textoSituacao, textoTempo } from "./tarefas"
+import { antes, cabeMaisUma, concluir, contarNoIcone, estado, fixadas, lerLimite, reabrir, textoSituacao, textoTempo } from "./tarefas"
 import type { Tarefa } from "./tipos"
 
 const HOJE = "2026-11-23"
@@ -152,5 +152,17 @@ describe("fixadas", () => {
     expect(lerLimite("")).toBeUndefined()
     expect(lerLimite("2.5")).toBeUndefined()
     expect(lerLimite("-1")).toBeUndefined()
+  })
+})
+
+describe("contador no ícone", () => {
+  it("conta só as fixadas que estão para fazer", () => {
+    const lista = [
+      tarefa({ nome: "fixada", fixada: true }),
+      tarefa({ nome: "solta" }),
+      tarefa({ nome: "fixada e feita", fixada: true, ultimaVez: "2026-11-20" }),
+      ritmo(7, { nome: "fixada em dia", fixada: true, ultimaVez: "2026-11-22" }),
+    ]
+    expect(contarNoIcone(lista, HOJE)).toBe(1)
   })
 })

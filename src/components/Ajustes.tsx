@@ -1,6 +1,7 @@
 import { Button, Checkbox, HStack, IconButton, Input, Stack, Text } from "@chakra-ui/react"
 import { useEffect, useState } from "react"
 import { Cartao, Icone, Linha, Lista, Meio, Secao, SeletorTema, Tela } from "viver-melhor-ui"
+import { ehIOS, instalado, lerPermissao, temContador, useContadorLigado } from "../contador"
 import { lerLimite } from "../tarefas"
 import { type Area, type Grupo, LIMITE_FIXADAS_PADRAO, type LimiteFixadas } from "../tipos"
 import { GRUPOS } from "./VisaoGeral"
@@ -17,6 +18,7 @@ export function Ajustes({ areas, salvar, limiteFixadas, salvarLimiteFixadas, onS
     <Tela titulo="Ajustes" maxW="40rem">
       <SeletorTema />
       <LimiteDeFixadas limiteFixadas={limiteFixadas} salvarLimiteFixadas={salvarLimiteFixadas} />
+      <ContadorNoIcone />
       <Secao titulo="Áreas" ajuda="Toque no nome para mudar. Arquivar esconde a área e suas tarefas, sem apagar nada." />
       {GRUPOS.map((g) => (
         <GrupoAreas key={g.id} grupo={g.id} nome={g.nome} areas={areas} salvar={salvar} trocar={trocar} />
@@ -254,6 +256,57 @@ function LimiteDeFixadas({ limiteFixadas: limite, salvarLimiteFixadas: salvar }:
           <Text id="ajuda-limite-fixadas" textStyle="sm" color="colorPalette.fg" bg="colorPalette.subtle" borderRadius="md" px="3" py="2.5">
             {ajuda}
           </Text>
+        </Stack>
+      </Cartao>
+    </Secao>
+  )
+}
+
+/** Liga e desliga o número no ícone, neste aparelho. No iPhone, pede a permissão de notificações que ele exige. */
+function ContadorNoIcone() {
+  const [ligado, setLigado] = useContadorLigado()
+  const [permissao, setPermissao] = useState(lerPermissao)
+  const ios = ehIOS()
+
+  const titulo = "Contador no ícone"
+  const ajuda = "O ícone do app mostra quantas tarefas fixadas faltam fazer. Vale só neste aparelho."
+
+  if (!temContador())
+    return (
+      <Secao titulo={titulo} ajuda={ajuda}>
+        <Text textStyle="sm" color="fg.muted">
+          {ios && !instalado()
+            ? "Para ver o contador, adicione o app à Tela de Início (no Safari, Compartilhar e depois Adicionar à Tela de Início) e abra por lá."
+            : "Este aparelho não mostra números no ícone dos apps."}
+        </Text>
+      </Secao>
+    )
+
+  const precisaPermitir = ios && ligado && permissao === "default"
+  return (
+    <Secao titulo={titulo} ajuda={ajuda}>
+      <Cartao>
+        <Stack gap="3">
+          <Checkbox.Root checked={ligado} onCheckedChange={(e) => setLigado(!!e.checked)} minH="11">
+            <Checkbox.HiddenInput />
+            <Checkbox.Control />
+            <Checkbox.Label>Mostrar o número no ícone</Checkbox.Label>
+          </Checkbox.Root>
+          {precisaPermitir && (
+            <Stack gap="2">
+              <Text textStyle="sm" color="fg.muted">
+                No iPhone, o número só aparece com a permissão de notificações. O app não manda notificações.
+              </Text>
+              <Button variant="outline" onClick={() => Notification.requestPermission().then(setPermissao, () => {})}>
+                Permitir
+              </Button>
+            </Stack>
+          )}
+          {ios && ligado && permissao === "denied" && (
+            <Text textStyle="sm" color="fg.muted">
+              As notificações estão bloqueadas. Para ver o número, libere em Ajustes do iPhone, Notificações, Tarefas.
+            </Text>
+          )}
         </Stack>
       </Cartao>
     </Secao>

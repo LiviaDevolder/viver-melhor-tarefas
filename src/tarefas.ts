@@ -124,3 +124,6 @@ export function lerLimite(texto: string): number | undefined {
   const t = texto.trim()
   return /^\d+$/.test(t) && Number(t) >= 1 ? Number(t) : undefined
 }
+
+/** O número no ícone do app: as fixadas que ainda estão para fazer. */
+export const contarNoIcone = (tarefas: Tarefa[], hoje: Data) => tarefas.filter((t) => t.fixada && estado(t, hoje) === "fazer").length
