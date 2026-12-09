@@ -6,6 +6,7 @@ import { type AcoesCompras, ContextoCompras, semId } from "./acoesCompras"
 import type { Aviso } from "./aviso"
 import { Ajustes } from "./components/Ajustes"
 import { BarraAviso } from "./components/BarraAviso"
+import { FaixaVersao } from "./components/FaixaVersao"
 import { CatalogoCompras } from "./components/CatalogoCompras"
 import { Comecar } from "./components/Comecar"
 import { DetalheItem } from "./components/DetalheItem"
@@ -19,6 +20,7 @@ import { useEditor } from "./editor"
 import { usandoEmulador } from "./firebase"
 import { CATALOGO, juntar, sugerirIcone } from "./compras"
 import { useContadorNoIcone } from "./contador"
+import { useVersaoNova } from "./versao"
 import { type Mudanca, trocarNasTarefas } from "./parametros"
 import { antes, cabeMaisUma, concluir, contarNoIcone, reabrir } from "./tarefas"
 import type { ItemCompra, Tarefa } from "./tipos"
@@ -26,6 +28,8 @@ import type { ItemCompra, Tarefa } from "./tipos"
 export default function App() {
   const usuario = useUsuario()
   const [erro, setErro] = useState(false)
+  // Aqui em cima, para procurar versão nova já na tela de entrar.
+  const versao = useVersaoNova()
   if (usuario === undefined) return <Mensagem>Carregando…</Mensagem>
   if (!usuario)
     return (
@@ -43,10 +47,10 @@ export default function App() {
         </Button>
       </Entrada>
     )
-  return <Logado key={usuario.uid} uid={usuario.uid} />
+  return <Logado key={usuario.uid} uid={usuario.uid} versao={versao} />
 }
 
-function Logado({ uid }: { uid: string }) {
+function Logado({ uid, versao }: { uid: string; versao: ReturnType<typeof useVersaoNova> }) {
   const [aviso, setAviso] = useState<Aviso>()
   const onErro = useCallback((texto: string) => setAviso({ texto }), [])
   const dados = useDados(uid, onErro)
@@ -215,8 +219,8 @@ function Logado({ uid }: { uid: string }) {
           ) : (
             <VisaoGeral />
           )}
-          {/* Com a tarefa ou o item aberto o aviso espera: por cima da janela ele não receberia o toque. */}
-          {aviso && !editando && !aberto && (
+          {/* Com a tarefa ou o item aberto os avisos esperam: por cima da janela ele não receberia o toque. */}
+          {(aviso || versao.nova) && !editando && !aberto && (
             <Box
               position="sticky"
               bottom={{ base: "calc(5.75rem + env(safe-area-inset-bottom))", md: "6" }}
@@ -227,7 +231,8 @@ function Logado({ uid }: { uid: string }) {
               zIndex="toast"
               pointerEvents="none"
             >
-              <BarraAviso aviso={aviso} onFechar={fechar} />
+              {/* O aviso do que acabou de acontecer vem antes; a versão nova espera ele sumir. */}
+              {aviso ? <BarraAviso aviso={aviso} onFechar={fechar} /> : <FaixaVersao onAtualizar={versao.atualizar} onFechar={versao.dispensar} />}
             </Box>
           )}
         </Casca>

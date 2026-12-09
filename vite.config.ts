@@ -8,7 +8,9 @@ export default defineConfig({
     react(),
     viverMelhor(),
     VitePWA({
-      registerType: "autoUpdate",
+      // A versão nova espera a pessoa tocar em Atualizar (src/versao.ts): recarregar sozinho perderia o que está sendo digitado.
+      registerType: "prompt",
+      injectRegister: false,
       // O login do Firebase mora em /__/auth: o cache não pode responder no lugar dele.
       // woff2: a fonte também precisa abrir sem internet.
       workbox: { navigateFallbackDenylist: [/^\/__\//], globPatterns: ["**/*.{js,css,html,woff2}"] },

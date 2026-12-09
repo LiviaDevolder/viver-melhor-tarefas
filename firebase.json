@@ -4,7 +4,8 @@
     "site": "viver-melhor-tarefas",
     "public": "dist",
     "ignore": ["firebase.json", "**/.*"],
-    "rewrites": [{ "source": "**", "destination": "/index.html" }]
+    "rewrites": [{ "source": "**", "destination": "/index.html" }],
+    "headers": [{ "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
   },
   "emulators": {
     "auth": { "port": 9109 },
