@@ -7,11 +7,13 @@ import { Ajustes } from "./components/Ajustes"
 import { BarraAviso } from "./components/BarraAviso"
 import { Comecar } from "./components/Comecar"
 import { EditorTarefa } from "./components/EditorTarefa"
+import { EnergiaTempo } from "./components/EnergiaTempo"
 import { PainelArea } from "./components/PainelArea"
 import { VisaoGeral } from "./components/VisaoGeral"
 import { entrar, sair, useDados, useHoje, useRota, useUsuario } from "./dados"
 import { useEditor } from "./editor"
 import { usandoEmulador } from "./firebase"
+import { type Mudanca, trocarNasTarefas } from "./parametros"
 import { antes, concluir, reabrir } from "./tarefas"
 import type { Tarefa } from "./tipos"
 
@@ -48,7 +50,7 @@ function Logado({ uid }: { uid: string }) {
 
   const fechar = () => setAviso(undefined)
 
-  if (!dados.tarefas || !dados.areas)
+  if (!dados.tarefas || !dados.areas || !dados.parametros)
     return (
       <Mensagem>
         {aviso ? (
@@ -67,6 +69,7 @@ function Logado({ uid }: { uid: string }) {
   const acoes: Acoes = {
     hoje,
     areas,
+    parametros: dados.parametros,
     tarefas: dados.tarefas.filter((t) => visiveis.has(t.areaId)),
     nova: (areaId) => abrirEditor({ areaId }),
     editar: (tarefa) => abrirEditor({ tarefa }),
@@ -88,9 +91,26 @@ function Logado({ uid }: { uid: string }) {
     setAviso({ texto: `Apagada: ${t.nome}`, desfazer: () => dados.restaurar(t) })
   }
 
+  /** Grava os parâmetros novos e leva as tarefas das opções tiradas para as que ficaram. */
+  const mudarParametros = ({ parametros, troca }: Mudanca, texto?: string) => {
+    const anteriores = dados.parametros!
+    const afetadas = trocarNasTarefas(dados.tarefas!, troca)
+    dados.salvarParametros(parametros)
+    for (const { tarefa, campos } of afetadas) dados.mudar(tarefa.id, campos)
+    if (texto)
+      setAviso({
+        texto,
+        desfazer: () => {
+          dados.salvarParametros(anteriores)
+          for (const { tarefa } of afetadas) dados.mudar(tarefa.id, { energia: tarefa.energia, tempo: tarefa.tempo })
+        },
+      })
+  }
+
   const areaAberta = areas.find((a) => rota === `#/area/${a.id}`)
   const comecar = rota === "#/comecar"
-  const ajustes = rota === "#/ajustes"
+  const energiaTempo = rota === "#/ajustes/energia-tempo"
+  const ajustes = rota === "#/ajustes" || energiaTempo
 
   return (
     <ContextoAcoes.Provider value={acoes}>
@@ -108,8 +128,10 @@ function Logado({ uid }: { uid: string }) {
           <PainelArea key={areaAberta.id} area={areaAberta} />
         ) : comecar ? (
           <Comecar />
+        ) : energiaTempo ? (
+          <EnergiaTempo parametros={dados.parametros} tarefas={dados.tarefas} mudar={mudarParametros} />
         ) : ajustes ? (
-          <Ajustes areas={dados.areas} salvar={dados.salvarAreas} onSair={sair} />
+          <Ajustes areas={dados.areas} parametros={dados.parametros} salvar={dados.salvarAreas} onSair={sair} />
         ) : (
           <VisaoGeral />
         )}

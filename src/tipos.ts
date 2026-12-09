@@ -21,9 +21,27 @@ export type Repeticao =
   | { tipo: "ritmo"; aCadaDias: number }
   | { tipo: "mensal"; dia: number }
 
-export type Energia = "baixa" | "media" | "alta"
-/** Minutos; 60 quer dizer "60 ou mais". */
-export type Tempo = 5 | 15 | 30 | 60
+/** O id de um nível de energia (ver `Parametros`). */
+export type Energia = string
+/** Minutos. O maior tempo dos `Parametros` quer dizer "ou mais". */
+export type Tempo = number
+
+export interface NivelEnergia {
+  id: string
+  nome: string
+}
+
+/** As opções de energia e tempo, que cada pessoa pode mudar. */
+export interface Parametros {
+  /** Da menor para a maior. */
+  energias: NivelEnergia[]
+  /** Em ordem crescente. */
+  tempos: Tempo[]
+  /** Como conta a tarefa sem energia. `null`: fica de fora das sugestões. */
+  energiaPadrao: Energia | null
+  /** Como conta a tarefa sem tempo. `null`: fica de fora das sugestões. */
+  tempoPadrao: Tempo | null
+}
 
 export interface Tarefa {
   id: string
@@ -52,3 +70,15 @@ export const AREAS_INICIAIS: Area[] = [
   { id: "estudos", nome: "Estudos", grupo: "vida" },
   { id: "dinheiro", nome: "Dinheiro e burocracia", grupo: "vida" },
 ]
+
+/** Os ids baixa, media e alta são os que as tarefas já gravavam antes da personalização. */
+export const PARAMETROS_INICIAIS: Parametros = {
+  energias: [
+    { id: "baixa", nome: "Baixa" },
+    { id: "media", nome: "Média" },
+    { id: "alta", nome: "Alta" },
+  ],
+  tempos: [5, 15, 30, 60],
+  energiaPadrao: "media",
+  tempoPadrao: 15,
+}

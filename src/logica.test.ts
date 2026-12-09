@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest"
 import { duracaoAviso } from "./aviso"
 import { diaDoMes, paraData, porExtenso } from "./datas"
-import { motivo, sugerir } from "./sugestao"
+import { adicionarTempo, erroEnergia, erroTempo, lerParametros, moverEnergia, resumo, tirarEnergia, tirarTempo, trocarNasTarefas, voltarAoPadrao } from "./parametros"
+import { deFora, falta, motivo, sugerir } from "./sugestao"
 import { antes, concluir, estado, reabrir, textoSituacao, textoTempo } from "./tarefas"
-import type { Tarefa } from "./tipos"
+import { PARAMETROS_INICIAIS as P, type Parametros, type Tarefa } from "./tipos"
 
 const HOJE = "2026-11-23"
 const tarefa = (t: Partial<Tarefa>): Tarefa => ({
@@ -88,21 +89,96 @@ describe("sugestão", () => {
       tarefa({ nome: "data", repeticao: { tipo: "uma-vez", data: "2026-11-26" } }),
       tarefa({ nome: "passada", repeticao: { tipo: "uma-vez", data: "2026-11-12" } }),
     ]
-    expect(sugerir(lista, tudo, HOJE).map((t) => t.nome)).toEqual(["passada", "data", "muito", "pouco", "antiga", "nova"])
+    expect(sugerir(lista, tudo, P, HOJE).map((t) => t.nome)).toEqual(["passada", "data", "muito", "pouco", "antiga", "nova"])
   })
   it("sem preenchimento vale energia média e 15 minutos", () => {
-    expect(sugerir([tarefa({})], { energia: "baixa", tempo: 60 }, HOJE)).toEqual([])
-    expect(sugerir([tarefa({})], { energia: "media", tempo: 5 }, HOJE)).toEqual([])
-    expect(sugerir([tarefa({})], { energia: "media", tempo: 15 }, HOJE)).toHaveLength(1)
+    expect(sugerir([tarefa({})], { energia: "baixa", tempo: 60 }, P, HOJE)).toEqual([])
+    expect(sugerir([tarefa({})], { energia: "media", tempo: 5 }, P, HOJE)).toEqual([])
+    expect(sugerir([tarefa({})], { energia: "media", tempo: 15 }, P, HOJE)).toHaveLength(1)
   })
   it("com passo em aberto cabe em qualquer tempo", () => {
     const t = tarefa({ tempo: 60, passos: [{ id: "1", texto: "a", feito: false }] })
-    expect(sugerir([t], { energia: "media", tempo: 5 }, HOJE)).toHaveLength(1)
+    expect(sugerir([t], { energia: "media", tempo: 5 }, P, HOJE)).toHaveLength(1)
   })
   it("explica o motivo", () => {
     expect(motivo(tarefa({ criadaEm: HOJE }), HOJE)).toBe("Está na lista desde hoje.")
     expect(motivo(tarefa({ criadaEm: "2026-11-20" }), HOJE)).toBe("Está na lista há 3 dias.")
     expect(motivo(ritmo(7, { ultimaVez: "2026-11-02" }), HOJE)).toBe("O ritmo é a cada 7 dias, e foi feita há 21 dias.")
+  })
+})
+
+describe("energia e tempo personalizados", () => {
+  const meu: Parametros = {
+    energias: [
+      { id: "sofa", nome: "Só no sofá" },
+      { id: "levantar", nome: "Dá pra levantar" },
+      { id: "gas", nome: "Com gás" },
+    ],
+    tempos: [10, 20, 45],
+    energiaPadrao: "levantar",
+    tempoPadrao: 20,
+  }
+  it("o maior tempo vale como 'ou mais'", () => {
+    const longa = tarefa({ energia: "sofa", tempo: 90 })
+    expect(sugerir([longa], { energia: "sofa", tempo: 20 }, meu, HOJE)).toEqual([])
+    expect(sugerir([longa], { energia: "sofa", tempo: 45 }, meu, HOJE)).toHaveLength(1)
+  })
+  it("a ordem dos níveis decide o que cabe", () => {
+    const t = tarefa({ energia: "levantar", tempo: 10 })
+    expect(sugerir([t], { energia: "sofa", tempo: 10 }, meu, HOJE)).toEqual([])
+    expect(sugerir([t], { energia: "sofa", tempo: 10 }, moverEnergia(meu, 0, 1), HOJE)).toHaveLength(1)
+  })
+  it("deixar de fora tira das sugestões e diz o que falta", () => {
+    const fora = { ...meu, energiaPadrao: null }
+    const semEnergia = tarefa({ nome: "a", tempo: 10 })
+    const semNada = tarefa({ nome: "b" })
+    const completa = tarefa({ nome: "c", energia: "sofa", tempo: 10 })
+    const todas = [semEnergia, semNada, completa]
+    expect(sugerir(todas, { energia: "gas", tempo: 45 }, fora, HOJE).map((t) => t.nome)).toEqual(["c"])
+    expect(deFora(todas, fora, HOJE).map((t) => t.nome)).toEqual(["a", "b"])
+    expect(falta(semNada, fora)).toBe("energia")
+    expect(falta(semNada, { ...fora, tempoPadrao: null })).toBe("energia e tempo")
+    expect(deFora(todas, meu, HOJE)).toEqual([])
+  })
+  it("energia que não existe mais conta como sem energia", () => {
+    expect(sugerir([tarefa({ energia: "apagada", tempo: 10 })], { energia: "levantar", tempo: 10 }, meu, HOJE)).toHaveLength(1)
+    expect(falta(tarefa({ energia: "apagada", tempo: 10 }), { ...meu, energiaPadrao: null })).toBe("energia")
+  })
+  it("tirar uma energia leva as tarefas para a de cima; a maior vai para a de baixo", () => {
+    const meio = tirarEnergia(meu, "levantar")
+    expect(meio.troca).toEqual({ energia: { levantar: "gas" } })
+    expect(meio.parametros.energiaPadrao).toBe("gas")
+    expect(tirarEnergia(meu, "gas").troca).toEqual({ energia: { gas: "levantar" } })
+  })
+  it("tirar um tempo leva as tarefas para o de cima; o maior vai para o novo maior", () => {
+    expect(tirarTempo(meu, 20).troca).toEqual({ tempo: { 20: 45 } })
+    expect(tirarTempo(meu, 20).parametros).toMatchObject({ tempos: [10, 45], tempoPadrao: 45 })
+    expect(tirarTempo(meu, 45).troca).toEqual({ tempo: { 45: 20 } })
+  })
+  it("muda só as tarefas afetadas", () => {
+    const a = tarefa({ nome: "a", energia: "levantar", tempo: 20 })
+    const b = tarefa({ nome: "b", energia: "sofa", tempo: 10 })
+    expect(trocarNasTarefas([a, b], tirarTempo(meu, 20).troca)).toEqual([{ tarefa: a, campos: { tempo: 45 } }])
+  })
+  it("voltar ao padrão leva cada nível para o de mesma altura", () => {
+    const cinco = { ...meu, energias: ["e1", "e2", "e3", "e4", "e5"].map((id) => ({ id, nome: id })), tempos: [10, 45, 90] }
+    const { parametros, troca } = voltarAoPadrao(cinco)
+    expect(parametros).toEqual(P)
+    expect(troca).toEqual({ energia: { e1: "baixa", e2: "media", e3: "media", e4: "alta", e5: "alta" }, tempo: { 10: 15, 45: 60, 90: 60 } })
+  })
+  it("tempos ficam em ordem e não se repetem", () => {
+    expect(adicionarTempo(meu, 5).tempos).toEqual([5, 10, 20, 45])
+    expect(erroTempo(meu, "20")).toBe("Já tem 20 min.")
+    expect(erroTempo(meu, "2,5")).toMatch(/número inteiro/)
+    expect(erroTempo(meu, "25")).toBeUndefined()
+    expect(erroEnergia(meu, " com GÁS ")).toBe("Já tem com GÁS.")
+    expect(erroEnergia(meu, "Com gás", "gas")).toBeUndefined()
+  })
+  it("lê o que veio do banco", () => {
+    expect(lerParametros(undefined)).toEqual(P)
+    expect(lerParametros({ energiaPadrao: null })).toEqual({ ...P, energiaPadrao: null })
+    expect(lerParametros({ tempos: [10, 20], tempoPadrao: 15 }).tempoPadrao).toBe(20)
+    expect(resumo(meu)).toBe("Só no sofá, Dá pra levantar, Com gás · 10, 20, 45 min")
   })
 })
 

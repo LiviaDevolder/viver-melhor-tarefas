@@ -1,18 +1,31 @@
-import { Button, HStack, IconButton, Input, Stack } from "@chakra-ui/react"
+import { Button, HStack, IconButton, Input, Stack, Text } from "@chakra-ui/react"
 import { useState } from "react"
 import { Icone, Linha, Lista, Meio, Secao, SeletorTema, Tela } from "viver-melhor-ui"
-import type { Area, Grupo } from "../tipos"
+import { resumo } from "../parametros"
+import type { Area, Grupo, Parametros } from "../tipos"
 import { GRUPOS } from "./VisaoGeral"
 
 type Props = { areas: Area[]; salvar: (areas: Area[]) => void }
 
-export function Ajustes({ areas, salvar, onSair }: Props & { onSair: () => void }) {
+export function Ajustes({ areas, parametros, salvar, onSair }: Props & { parametros: Parametros; onSair: () => void }) {
   const arquivadas = areas.filter((a) => a.arquivada)
   const trocar = (id: string, campos: Partial<Area>) => salvar(areas.map((a) => (a.id === id ? { ...a, ...campos } : a)))
 
   return (
     <Tela titulo="Ajustes" maxW="40rem">
       <SeletorTema />
+      <Secao titulo="Energia e tempo" ajuda="As opções que aparecem na tarefa e em Me ajuda a começar.">
+        <Lista>
+          <Linha href="#/ajustes/energia-tempo">
+            <Meio>
+              <Text fontWeight="semibold">Mudar energia e tempo</Text>
+              <Text textStyle="sm" color="fg.muted">
+                {resumo(parametros)}
+              </Text>
+            </Meio>
+          </Linha>
+        </Lista>
+      </Secao>
       <Secao titulo="Áreas" ajuda="Toque no nome para mudar. Arquivar esconde a área e suas tarefas, sem apagar nada." />
       {GRUPOS.map((g) => (
         <GrupoAreas key={g.id} grupo={g.id} nome={g.nome} areas={areas} salvar={salvar} trocar={trocar} />
@@ -61,6 +74,7 @@ function GrupoAreas({ grupo, nome, areas, salvar, trocar }: Props & { grupo: Gru
               <Linha key={a.id}>
                 <Renomear
                   nome={a.nome}
+                  rotulo={`Nome da área ${a.nome}`}
                   onFechar={(novo) => {
                     if (novo && novo !== a.nome) trocar(a.id, { nome: novo })
                     setUltima(a.id)
@@ -134,7 +148,7 @@ function GrupoAreas({ grupo, nome, areas, salvar, trocar }: Props & { grupo: Gru
 }
 
 /** Vazio mantém o nome que estava. */
-function Renomear({ nome, onFechar }: { nome: string; onFechar: (novo?: string) => void }) {
+export function Renomear({ nome, rotulo, onFechar }: { nome: string; rotulo: string; onFechar: (novo?: string) => void }) {
   const [texto, setTexto] = useState(nome)
   return (
     <Stack
@@ -149,7 +163,7 @@ function Renomear({ nome, onFechar }: { nome: string; onFechar: (novo?: string) 
     >
       <Input
         autoFocus
-        aria-label={`Nome da área ${nome}`}
+        aria-label={rotulo}
         autoComplete="off"
         value={texto}
         onChange={(e) => setTexto(e.target.value)}

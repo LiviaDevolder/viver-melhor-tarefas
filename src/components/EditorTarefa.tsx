@@ -4,7 +4,7 @@ import { Escolha, Icone, Linha, Lista, Meio } from "viver-melhor-ui"
 import { useAcoes } from "../acoes"
 import type { Passo, Repeticao, Tarefa } from "../tipos"
 import { CampoData } from "./CampoData"
-import { ENERGIAS, TEMPOS } from "../opcoes"
+import { opcoesEnergia, opcoesTempo } from "../parametros"
 import { GRUPOS } from "./VisaoGeral"
 
 export interface Rascunho {
@@ -28,7 +28,7 @@ export function EditorTarefa(props: {
   onMudar: (id: string, campos: Partial<Omit<Tarefa, "id">>) => void
   onApagar: (t: Tarefa) => void
 }) {
-  const { hoje, areas } = useAcoes()
+  const { hoje, areas, parametros } = useAcoes()
   const original = props.rascunho.tarefa
   const r = original?.repeticao
   const [nome, setNome] = useState(original?.nome ?? "")
@@ -238,8 +238,8 @@ export function EditorTarefa(props: {
 
                 {mais ? (
                   <>
-                    <Escolha titulo="Energia que pede" opcoes={ENERGIAS} valor={energia} onChange={setEnergia} onLimpar={() => setEnergia(null)} />
-                    <Escolha titulo="Tempo que leva" opcoes={TEMPOS} valor={tempo} onChange={setTempo} onLimpar={() => setTempo(null)} />
+                    <Escolha titulo="Energia que pede" opcoes={opcoesEnergia(parametros)} valor={energia} onChange={setEnergia} onLimpar={() => setEnergia(null)} />
+                    <Escolha titulo="Tempo que leva" opcoes={opcoesTempo(parametros)} valor={tempo} onChange={setTempo} onLimpar={() => setTempo(null)} />
                     <Field.Root>
                       <Field.Label>Nota</Field.Label>
                       <Textarea autoresize rows={3} value={nota} onChange={(e) => setNota(e.target.value)} />

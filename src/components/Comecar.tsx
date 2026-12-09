@@ -1,26 +1,32 @@
 import { Box, Button, Heading, HStack, Stack, Text } from "@chakra-ui/react"
 import { useState } from "react"
-import { Cartao, Escolha, Icone, Tela } from "viver-melhor-ui"
+import { Cartao, Escolha, Icone, Linha, Lista, Meio, Secao, Tela } from "viver-melhor-ui"
 import { useAcoes } from "../acoes"
-import { ENERGIAS, TEMPOS } from "../opcoes"
-import { motivo, sugerir } from "../sugestao"
+import { maiorTempo, nivel, opcoesEnergia, opcoesTempo } from "../parametros"
+import { deFora, falta, motivo, sugerir } from "../sugestao"
 import { proximoPasso } from "../tarefas"
-import type { Energia, Tempo } from "../tipos"
+import type { Energia, Parametros, Tarefa, Tempo } from "../tipos"
 
 export function Comecar() {
-  const { tarefas, areas, hoje, concluir, fazerPasso } = useAcoes()
-  const [energia, setEnergia] = useState<Energia | null>(null)
-  const [tempo, setTempo] = useState<Tempo | null>(null)
+  const { tarefas, areas, parametros: p, hoje, concluir, fazerPasso } = useAcoes()
+  const [escolhaEnergia, setEnergia] = useState<Energia | null>(null)
+  const [escolhaTempo, setTempo] = useState<Tempo | null>(null)
   const [puladas, setPuladas] = useState<string[]>([])
+  // Uma opção tirada em outro aparelho deixa de valer.
+  const energia = nivel(p, escolhaEnergia) >= 0 ? escolhaEnergia : null
+  const tempo = escolhaTempo !== null && p.tempos.includes(escolhaTempo) ? escolhaTempo : null
+  const maiorEnergia = p.energias[p.energias.length - 1].id
+  const tudo = energia === maiorEnergia && tempo === maiorTempo(p)
 
-  const lista = energia && tempo ? sugerir(tarefas, { energia, tempo }, hoje) : []
+  const lista = energia && tempo ? sugerir(tarefas, { energia, tempo }, p, hoje) : []
+  const fora = deFora(tarefas, p, hoje)
   const t = lista.find((x) => !puladas.includes(x.id))
   const passo = t && proximoPasso(t)
 
   return (
     <Tela titulo="Me ajuda a começar" maxW="36rem">
-      <Escolha titulo="Minha energia agora" opcoes={ENERGIAS} valor={energia} onChange={(v) => (setEnergia(v), setPuladas([]))} />
-      <Escolha titulo="Tempo que tenho" opcoes={TEMPOS} valor={tempo} onChange={(v) => (setTempo(v), setPuladas([]))} />
+      <Escolha titulo="Minha energia agora" opcoes={opcoesEnergia(p)} valor={energia} onChange={(v) => (setEnergia(v), setPuladas([]))} />
+      <Escolha titulo="Tempo que tenho" opcoes={opcoesTempo(p)} valor={tempo} onChange={(v) => (setTempo(v), setPuladas([]))} />
 
       <Box aria-live="polite">
         {!energia || !tempo ? (
@@ -64,14 +70,19 @@ export function Comecar() {
               Ver de novo
             </Button>
           </Vazio>
-        ) : energia === "alta" && tempo === 60 ? (
+        ) : tudo && !fora.length ? (
           <Vazio titulo="Nada para fazer agora" texto="Nenhuma tarefa está na hora de ser feita." />
         ) : (
-          <Vazio titulo="Nada cabe agora" texto="Nada cabe nessa energia e nesse tempo. Tudo bem parar por aqui.">
-            <Button variant="outline" onClick={() => (setEnergia("alta"), setTempo(60), setPuladas([]))}>
-              Mostrar mesmo o que não cabe
-            </Button>
-          </Vazio>
+          <Stack gap="6">
+            <Vazio titulo="Nada cabe agora" texto="Nada cabe nessa energia e nesse tempo. Tudo bem parar por aqui.">
+              {!tudo && (
+                <Button variant="outline" onClick={() => (setEnergia(maiorEnergia), setTempo(maiorTempo(p)), setPuladas([]))}>
+                  Mostrar mesmo o que não cabe
+                </Button>
+              )}
+            </Vazio>
+            {fora.length > 0 && <DeFora tarefas={fora} p={p} />}
+          </Stack>
         )}
       </Box>
     </Tela>
@@ -89,5 +100,38 @@ function Vazio({ titulo, texto, children }: { titulo: string; texto: string; chi
         {children}
       </Stack>
     </Cartao>
+  )
+}
+
+/** Tarefas que nunca aparecem porque falta energia ou tempo e a pessoa escolheu deixar essas de fora. */
+function DeFora({ tarefas, p }: { tarefas: Tarefa[]; p: Parametros }) {
+  const { areas, editar } = useAcoes()
+  return (
+    <Secao
+      titulo={`Ficaram de fora (${tarefas.length})`}
+      ajuda="Não têm energia ou tempo, e você escolheu deixar essas de fora. Preencha para elas poderem aparecer."
+    >
+      <Lista>
+        {tarefas.map((t) => (
+          <Linha key={t.id} gap="3" wrap="wrap">
+            <Meio minW="10rem" overflowWrap="anywhere">
+              <Text>{t.nome}</Text>
+              <Text textStyle="sm" color="fg.muted">
+                {areas.find((a) => a.id === t.areaId)?.nome} · sem {falta(t, p)}
+              </Text>
+            </Meio>
+            <Button size="sm" variant="outline" ms="auto" aria-label={`Preencher ${t.nome}`} onClick={() => editar(t)}>
+              Preencher
+            </Button>
+          </Linha>
+        ))}
+      </Lista>
+      <Button asChild variant="plain" alignSelf="start" px="1" color="marinho.fg">
+        <a href="#/ajustes/energia-tempo">
+          Mudar em Energia e tempo
+          <Icone nome="direita" tamanho="1.125rem" />
+        </a>
+      </Button>
+    </Secao>
   )
 }

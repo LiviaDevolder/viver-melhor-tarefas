@@ -18,8 +18,9 @@ Testes: `npm test`.
 - **Visão geral:** uma linha (celular) ou um cartão (computador) por área, com a próxima tarefa e quantas faltam. Toque para ver tudo.
 - **Repetição:** *uma vez* (data opcional), *a cada tantos dias* (conta da última vez que fez) ou *todo mês* (aparece 5 dias antes).
 - **Passos:** aparece só o próximo. Nas tarefas que se repetem, voltam zerados.
-- **Me ajuda a começar:** sugere uma tarefa pela energia e pelo tempo, e diz por quê. Tarefa sem energia e tempo preenchidos conta como média e 15 min. Se tiver passos, sugere só o próximo, que cabe em qualquer tempo.
-- **Ajustes:** tema, sair da conta, e criar, renomear (toque no nome), reordenar e arquivar áreas.
+- **Me ajuda a começar:** sugere uma tarefa pela energia e pelo tempo, e diz por quê. Tarefa sem energia ou tempo conta como o padrão escolhido (de início, média e 15 min) ou fica de fora, numa lista à parte para preencher. Se tiver passos, sugere só o próximo, que cabe em qualquer tempo.
+- **Energia e tempo** (em Ajustes): de 2 a 5 níveis de energia e de 2 a 6 tempos, com nomes e minutos da pessoa. Tirar uma opção leva as tarefas para a de cima (ou para a de baixo, se era a maior).
+- **Ajustes:** tema, energia e tempo, sair da conta, e criar, renomear (toque no nome), reordenar e arquivar áreas.
 
 ## Usar no celular (uma vez)
 
