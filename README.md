@@ -1,8 +1,6 @@
 # Viver Melhor: Tarefas
 
-<!-- Depois que o Zenodo gerar o DOI, troque XXXXXXX pelo número e tire este comentário:
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)
--->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25024931.svg)](https://doi.org/10.5281/zenodo.25024931)
 
 Aplicativo de tarefas da casa e da vida que ajuda a decidir por onde começar, no computador e no celular, com os dados sincronizados.
 
@@ -97,7 +95,14 @@ Se for publicar a sua própria cópia, troque `viver-melhor-tarefas` por um nome
 
 ## Como citar
 
-Os dados para citação estão em [`CITATION.cff`](CITATION.cff). No GitHub, use o botão **Cite this repository**, na lateral da página do repositório, para copiar a referência em APA ou BibTeX. Cada versão publicada também fica arquivada no Zenodo com DOI.
+Os dados para citação estão em [`CITATION.cff`](CITATION.cff). No GitHub, use o botão **Cite this repository**, na lateral da página do repositório, para copiar a referência em APA ou BibTeX. Cada versão publicada também fica arquivada no Zenodo com DOI:
+
+- Todas as versões (sempre leva à mais recente): [10.5281/zenodo.25024931](https://doi.org/10.5281/zenodo.25024931)
+- Versão 1.8.2: [10.5281/zenodo.25024932](https://doi.org/10.5281/zenodo.25024932)
+
+Referência da versão 1.8.2:
+
+> Devolder Pinheiro, L. (2026). *Viver Melhor: Tarefas* (versão 1.8.2) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25024932
 
 ## Licença
 

@@ -12,8 +12,7 @@ abstract: >-
   conforme a energia e o tempo disponíveis, com níveis personalizáveis, explicando
   o motivo da sugestão. Inclui uma lista de compras por lugar.
 version: 1.8.2
-# Data planejada da release no GitHub. Se a release sair em outro dia, troque aqui antes.
-date-released: 2026-12-10
+date-released: 2026-12-09
 authors:
   - family-names: Devolder Pinheiro
     given-names: Lívia
@@ -27,5 +26,12 @@ keywords:
   - TDAH
   - autismo
   - funções executivas
-# Depois que o Zenodo gerar o DOI, acrescente (sem o "#"):
-# doi: 10.5281/zenodo.XXXXXXX
+# DOI que reúne todas as versões no Zenodo; o da versão 1.8.2 vai em identifiers.
+doi: 10.5281/zenodo.25024931
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25024931
+    description: "Todas as versões no Zenodo"
+  - type: doi
+    value: 10.5281/zenodo.25024932
+    description: "Versão 1.8.2 no Zenodo"

@@ -8,7 +8,7 @@ A versão aparece no fim dos Ajustes e vem do `package.json`. A cada deploy:
 
 As versões até a 1.8.0 foram numeradas depois, olhando o histórico.
 
-## 1.8.2 - 2026-12-10
+## 1.8.2 - 2026-12-09
 - Licença MIT, metadados de citação (CITATION.cff e .zenodo.json) e README completo para o arquivamento no Zenodo.
 - Tema compartilhado viver-melhor-ui v0.2.1, agora público e com licença MIT.
 
