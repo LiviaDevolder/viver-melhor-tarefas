@@ -1,5 +1,5 @@
 import { curta, daquiA, diaDoMes, diasEntre, haQuanto, somarDias } from "./datas"
-import type { Data, Passo, Tarefa } from "./tipos"
+import type { Data, LimiteFixadas, Passo, Tarefa } from "./tipos"
 
 export type Estado = "fazer" | "em-dia" | "concluida"
 
@@ -63,14 +63,26 @@ export function textoTempo(t: Tarefa, hoje: Data): string {
 
 export const proximoPasso = (t: Tarefa): Passo | undefined => t.passos.find((p) => !p.feito)
 
-/** Campos que mudam ao concluir. Nas repetidas, os passos voltam zerados. */
-export function concluir(t: Tarefa, hoje: Data): Pick<Tarefa, "ultimaVez" | "passos"> {
+/** Campos que mudam ao concluir. Nas repetidas, os passos voltam zerados. Feita, ela sai das fixadas. */
+export function concluir(t: Tarefa, hoje: Data): Pick<Tarefa, "ultimaVez" | "passos" | "fixada"> {
   const repete = t.repeticao.tipo !== "uma-vez"
-  return { ultimaVez: hoje, passos: t.passos.map((p) => ({ ...p, feito: !repete })) }
+  return { ultimaVez: hoje, passos: t.passos.map((p) => ({ ...p, feito: !repete })), fixada: false }
 }
 
 /** Os campos de antes da conclusão, para desfazer. */
-export const antes = (t: Tarefa): Pick<Tarefa, "ultimaVez" | "passos"> => ({ ultimaVez: t.ultimaVez, passos: t.passos })
+export const antes = (t: Tarefa): Pick<Tarefa, "ultimaVez" | "passos" | "fixada"> => ({
+  ultimaVez: t.ultimaVez,
+  passos: t.passos,
+  fixada: t.fixada ?? false,
+})
+
+/** Troca um passo de lugar com o vizinho. Fora dos limites, devolve a mesma lista. */
+export function moverPasso(passos: Passo[], de: number, para: number): Passo[] {
+  if (para < 0 || para >= passos.length || de === para) return passos
+  const nova = [...passos]
+  ;[nova[de], nova[para]] = [nova[para], nova[de]]
+  return nova
+}
 
 /** Volta uma tarefa concluída para a lista, com os passos zerados. */
 export const reabrir = (t: Tarefa): Pick<Tarefa, "ultimaVez" | "passos"> => ({
@@ -108,3 +120,18 @@ export const textoContagem = (n: number) => `${n} para fazer`
 
 export const textoSituacao = (fazer: number, total: number) =>
   fazer ? textoContagem(fazer) : total ? "em dia" : "sem tarefas"
+
+/** As fixadas, da mais urgente para a menos. */
+export const fixadas = (tarefas: Tarefa[], hoje: Data) => tarefas.filter((t) => t.fixada).sort(compararPrioridade(hoje))
+
+/** Baixar o limite não solta ninguém: só impede de fixar mais até caber. */
+export const cabeMaisUma = (quantas: number, limite: LimiteFixadas) => limite === null || quantas < limite
+
+/** Só números inteiros a partir de 1. */
+export function lerLimite(texto: string): number | undefined {
+  const t = texto.trim()
+  return /^\d+$/.test(t) && Number(t) >= 1 ? Number(t) : undefined
+}
+
+/** O número no ícone do app: as fixadas que ainda estão para fazer. */
+export const contarNoIcone = (tarefas: Tarefa[], hoje: Data) => tarefas.filter((t) => t.fixada && estado(t, hoje) === "fazer").length

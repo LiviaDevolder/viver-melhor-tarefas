@@ -4,7 +4,17 @@ import { useEffect, useState } from "react"
 import { paraData } from "./datas"
 import { auth, db } from "./firebase"
 import { lerParametros } from "./parametros"
-import { AREAS_INICIAIS, type Area, type Parametros, type Tarefa } from "./tipos"
+import {
+  AREAS_INICIAIS,
+  type Area,
+  type ItemCompra,
+  LIMITE_FIXADAS_PADRAO,
+  type LimiteFixadas,
+  LUGARES_INICIAIS,
+  type Lugar,
+  type Parametros,
+  type Tarefa,
+} from "./tipos"
 
 export function useUsuario() {
   const [usuario, setUsuario] = useState<User | null>()
@@ -33,6 +43,7 @@ export interface Dados {
   tarefas?: Tarefa[]
   areas?: Area[]
   parametros?: Parametros
+  limiteFixadas: LimiteFixadas
   criar: (t: Omit<Tarefa, "id">) => void
   /** Grava só os campos informados, para um aparelho não sobrescrever o que o outro mudou. */
   mudar: (id: string, campos: Partial<Omit<Tarefa, "id">>) => void
@@ -41,13 +52,30 @@ export interface Dados {
   restaurar: (t: Tarefa) => void
   salvarAreas: (areas: Area[]) => void
   salvarParametros: (p: Parametros) => void
+  /** Só os itens já usados; junte com o catálogo (compras.ts). */
+  compras?: ItemCompra[]
+  lugares?: Lugar[]
+  /** Grava os campos informados, criando o item se ele ainda não existir (item do catálogo usado pela primeira vez). */
+  gravarItem: (id: string, campos: Partial<Omit<ItemCompra, "id">>) => void
+  /** Item novo, criado pela pessoa. Devolve o id. */
+  criarItem: (item: Omit<ItemCompra, "id">) => string
+  apagarItem: (id: string) => void
+  salvarLugares: (lugares: Lugar[]) => void
+  salvarLimiteFixadas: (limite: LimiteFixadas) => void
 }
 
-/** Cada tarefa é um documento em users/{uid}/tarefas; as áreas ficam juntas em ajustes/areas, e energia e tempo em ajustes/parametros. */
+/**
+ * Cada tarefa é um documento em users/{uid}/tarefas; as áreas ficam juntas em ajustes/areas.
+ * Energia e tempo ficam em ajustes/parametros; o limite de fixadas, em ajustes/fixadas.
+ * Itens de compra em users/{uid}/compras; os lugares em ajustes/lugares.
+ */
 export function useDados(uid: string, onErro: (mensagem: string) => void): Dados {
   const [tarefas, setTarefas] = useState<Tarefa[]>()
   const [areas, setAreas] = useState<Area[]>()
   const [parametros, setParametros] = useState<Parametros>()
+  const [compras, setCompras] = useState<ItemCompra[]>()
+  const [lugares, setLugares] = useState<Lugar[]>()
+  const [limiteFixadas, setLimiteFixadas] = useState<LimiteFixadas>(LIMITE_FIXADAS_PADRAO)
 
   useEffect(() => {
     const falhou = () => onErro("Não consegui ler seus dados. Tente recarregar a página.")
@@ -62,6 +90,21 @@ export function useDados(uid: string, onErro: (mensagem: string) => void): Dados
       falhou,
     )
     const c = onSnapshot(
+      collection(db, "users", uid, "compras"),
+      (s) => setCompras(s.docs.map((d) => ({ ...(d.data() as Omit<ItemCompra, "id">), id: d.id }))),
+      falhou,
+    )
+    const l = onSnapshot(
+      doc(db, "users", uid, "ajustes", "lugares"),
+      (s) => setLugares(s.exists() ? (s.data().lista as Lugar[]) : LUGARES_INICIAIS),
+      falhou,
+    )
+    const f = onSnapshot(
+      doc(db, "users", uid, "ajustes", "fixadas"),
+      (s) => setLimiteFixadas(s.exists() ? (s.data().limite as LimiteFixadas) : LIMITE_FIXADAS_PADRAO),
+      falhou,
+    )
+    const p = onSnapshot(
       doc(db, "users", uid, "ajustes", "parametros"),
       (s) => setParametros(lerParametros(s.data() as Partial<Parametros> | undefined)),
       falhou,
@@ -70,10 +113,14 @@ export function useDados(uid: string, onErro: (mensagem: string) => void): Dados
       a()
       b()
       c()
+      l()
+      f()
+      p()
     }
   }, [uid, onErro])
 
   const ref = (id: string) => doc(db, "users", uid, "tarefas", id)
+  const refItem = (id: string) => doc(db, "users", uid, "compras", id)
   // Sem internet a gravação fica na fila e não dá erro; isto é só para falha de verdade.
   const gravar = (p: Promise<void>) => void p.catch(() => onErro("Não consegui salvar a última mudança."))
 
@@ -81,11 +128,23 @@ export function useDados(uid: string, onErro: (mensagem: string) => void): Dados
     tarefas,
     areas,
     parametros,
+    limiteFixadas,
     criar: (t) => gravar(setDoc(doc(collection(db, "users", uid, "tarefas")), t)),
     mudar: (id, campos) => gravar(updateDoc(ref(id), campos)),
     apagar: (id) => gravar(deleteDoc(ref(id))),
     restaurar: ({ id, ...t }) => gravar(setDoc(ref(id), t)),
     salvarAreas: (lista) => gravar(setDoc(doc(db, "users", uid, "ajustes", "areas"), { lista })),
+    compras,
+    lugares,
+    gravarItem: (id, campos) => gravar(setDoc(refItem(id), campos, { merge: true })),
+    criarItem: (item) => {
+      const novo = doc(collection(db, "users", uid, "compras"))
+      gravar(setDoc(novo, item))
+      return novo.id
+    },
+    apagarItem: (id) => gravar(deleteDoc(refItem(id))),
+    salvarLugares: (lista) => gravar(setDoc(doc(db, "users", uid, "ajustes", "lugares"), { lista })),
+    salvarLimiteFixadas: (limite) => gravar(setDoc(doc(db, "users", uid, "ajustes", "fixadas"), { limite })),
     salvarParametros: (p) => gravar(setDoc(doc(db, "users", uid, "ajustes", "parametros"), p)),
   }
 }

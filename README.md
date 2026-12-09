@@ -20,7 +20,8 @@ Testes: `npm test`.
 - **Passos:** aparece só o próximo. Nas tarefas que se repetem, voltam zerados.
 - **Me ajuda a começar:** sugere uma tarefa pela energia e pelo tempo, e diz por quê. Tarefa sem energia ou tempo conta como o padrão escolhido (de início, média e 15 min) ou fica de fora, numa lista à parte para preencher. Se tiver passos, sugere só o próximo, que cabe em qualquer tempo.
 - **Energia e tempo** (em Ajustes): de 2 a 5 níveis de energia e de 2 a 6 tempos, com nomes e minutos da pessoa. Tirar uma opção leva as tarefas para a de cima (ou para a de baixo, se era a maior).
-- **Ajustes:** tema, energia e tempo, sair da conta, e criar, renomear (toque no nome), reordenar e arquivar áreas.
+- **Compras:** quadrados com ícone. Tocar num item da lista = comprei (vai para os recentes, com "Desfazer"); tocar num recente põe de volta. Segurar o item (ou botão direito, ou "Editar itens") abre o detalhe: o que comprar, onde, seção e ícone. A busca acha no catálogo ou cria um item novo, com o ícone sugerido pelo nome (ou a primeira letra, se não houver desenho). Filtros por lugar (mercado, farmácia…); o que se compra pensando, como uma cortina nova, é tarefa, não item.
+- **Ajustes:** tema, energia e tempo, sair da conta, e criar, renomear (toque no nome), reordenar e arquivar áreas e lugares de compra. Itens de um lugar arquivado aparecem no primeiro lugar.
 
 ## Usar no celular (uma vez)
 

@@ -3,7 +3,7 @@ import { duracaoAviso } from "./aviso"
 import { diaDoMes, paraData, porExtenso } from "./datas"
 import { adicionarTempo, erroEnergia, erroTempo, lerParametros, moverEnergia, resumo, tirarEnergia, tirarTempo, trocarNasTarefas, voltarAoPadrao } from "./parametros"
 import { deFora, falta, motivo, sugerir } from "./sugestao"
-import { antes, concluir, estado, reabrir, textoSituacao, textoTempo } from "./tarefas"
+import { antes, cabeMaisUma, concluir, contarNoIcone, estado, fixadas, lerLimite, moverPasso, reabrir, textoSituacao, textoTempo } from "./tarefas"
 import { PARAMETROS_INICIAIS as P, type Parametros, type Tarefa } from "./tipos"
 
 const HOJE = "2026-11-23"
@@ -68,7 +68,7 @@ describe("concluir", () => {
   it("zera os passos das repetidas", () => expect(concluir(ritmo(7, { passos }), HOJE).passos.every((p) => !p.feito)).toBe(true))
   it("desfazer volta a data e os passos", () => {
     const t = ritmo(7, { passos, ultimaVez: "2026-11-01" })
-    expect({ ...t, ...concluir(t, HOJE), ...antes(t) }).toEqual(t)
+    expect({ ...t, ...concluir(t, HOJE), ...antes(t) }).toEqual({ ...t, fixada: false })
   })
   it("reabrir devolve a tarefa de uma vez só", () => {
     const t = tarefa({ passos })
@@ -197,4 +197,62 @@ it("textos da tela inicial", () => {
   expect(textoSituacao(3, 5)).toBe("3 para fazer")
   expect(textoSituacao(0, 5)).toBe("em dia")
   expect(textoSituacao(0, 0)).toBe("sem tarefas")
+})
+
+describe("fixadas", () => {
+  it("concluir solta a tarefa e desfazer fixa de novo", () => {
+    const t = tarefa({ fixada: true })
+    const feita = { ...t, ...concluir(t, HOJE) }
+    expect(feita.fixada).toBe(false)
+    expect({ ...feita, ...antes(t) }).toEqual(t)
+  })
+  it("desfazer em tarefa antiga, sem o campo, deixa solta", () => expect(antes(tarefa({})).fixada).toBe(false))
+  it("lista só as fixadas, da mais urgente para a menos", () => {
+    const lista = [
+      tarefa({ nome: "solta" }),
+      tarefa({ nome: "longe", fixada: true, repeticao: { tipo: "uma-vez", data: "2027-01-10" } }),
+      tarefa({ nome: "atrasada", fixada: true, repeticao: { tipo: "uma-vez", data: "2026-11-20" } }),
+    ]
+    expect(fixadas(lista, HOJE).map((t) => t.nome)).toEqual(["atrasada", "longe"])
+  })
+  it("cabe mais uma só abaixo do limite; sem limite sempre cabe", () => {
+    expect(cabeMaisUma(2, 3)).toBe(true)
+    expect(cabeMaisUma(3, 3)).toBe(false)
+    expect(cabeMaisUma(5, 3)).toBe(false)
+    expect(cabeMaisUma(40, null)).toBe(true)
+  })
+  it("o limite é um inteiro a partir de 1", () => {
+    expect(lerLimite("4")).toBe(4)
+    expect(lerLimite(" 12 ")).toBe(12)
+    expect(lerLimite("0")).toBeUndefined()
+    expect(lerLimite("")).toBeUndefined()
+    expect(lerLimite("2.5")).toBeUndefined()
+    expect(lerLimite("-1")).toBeUndefined()
+  })
+})
+
+describe("contador no ícone", () => {
+  it("conta só as fixadas que estão para fazer", () => {
+    const lista = [
+      tarefa({ nome: "fixada", fixada: true }),
+      tarefa({ nome: "solta" }),
+      tarefa({ nome: "fixada e feita", fixada: true, ultimaVez: "2026-11-20" }),
+      ritmo(7, { nome: "fixada em dia", fixada: true, ultimaVez: "2026-11-22" }),
+    ]
+    expect(contarNoIcone(lista, HOJE)).toBe(1)
+  })
+})
+
+describe("moverPasso", () => {
+  const passos = ["a", "b", "c"].map((id) => ({ id, texto: id, feito: false }))
+  const ids = (l: typeof passos) => l.map((p) => p.id).join("")
+  it("sobe e desce um passo", () => {
+    expect(ids(moverPasso(passos, 1, 0))).toBe("bac")
+    expect(ids(moverPasso(passos, 1, 2))).toBe("acb")
+  })
+  it("não sai dos limites nem muda a lista original", () => {
+    expect(moverPasso(passos, 0, -1)).toBe(passos)
+    expect(moverPasso(passos, 2, 3)).toBe(passos)
+    expect(ids(passos)).toBe("abc")
+  })
 })

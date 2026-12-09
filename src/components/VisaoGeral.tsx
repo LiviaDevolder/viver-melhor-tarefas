@@ -4,6 +4,8 @@ import { useAcoes } from "../acoes"
 import { porExtenso } from "../datas"
 import { paraFazer } from "../tarefas"
 import type { Area, Grupo } from "../tipos"
+import { CartaoCompras, LinhaCompras } from "./CartaoCompras"
+import { Fixadas } from "./Fixadas"
 import { Situacao } from "./Situacao"
 
 export const GRUPOS: { id: Grupo; nome: string }[] = [
@@ -36,6 +38,7 @@ export function VisaoGeral() {
         <Icone nome="mais" />
         Nova tarefa
       </Button>
+      {areas.length > 0 && <Fixadas />}
       {!areas.length && (
         <Cartao>
           <Stack gap="3">
@@ -52,11 +55,13 @@ export function VisaoGeral() {
         return (
           <Secao key={g.id} titulo={g.nome}>
             <Lista hideFrom="md">
+              {g.id === "casa" && <LinhaCompras />}
               {lista.map((a) => (
                 <LinhaArea key={a.id} area={a} />
               ))}
             </Lista>
             <SimpleGrid hideBelow="md" columns={{ md: 2, lg: 3, xl: 4 }} gap="4">
+              {g.id === "casa" && <CartaoCompras />}
               {lista.map((a) => (
                 <CartaoArea key={a.id} area={a} />
               ))}
