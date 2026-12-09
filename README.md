@@ -34,7 +34,7 @@ Tecnologias: React, TypeScript, Chakra UI, Vite, Firebase (Authentication e Fire
 
 ## Como rodar (modo teste)
 
-Precisa do Node.js, do [Firebase CLI](https://firebase.google.com/docs/cli) e do Java (usado pelo emulador do Firebase).
+Precisa do Node.js 24.12 ou mais novo (exigido pelo Firebase), do [Firebase CLI](https://firebase.google.com/docs/cli) e do Java (usado pelo emulador do Firebase).
 
 ```bash
 npm install
