@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react"
-import type { Area, Data, Passo, Tarefa } from "./tipos"
+import type { Area, Data, LimiteFixadas, Passo, Tarefa } from "./tipos"
 
 export interface Acoes {
   hoje: Data
@@ -11,6 +11,9 @@ export interface Acoes {
   concluir: (t: Tarefa) => void
   reabrir: (t: Tarefa) => void
   fazerPasso: (t: Tarefa, p: Passo) => void
+  limiteFixadas: LimiteFixadas
+  /** Fixa ou solta. Se já chegou no limite, avisa em vez de fixar. */
+  alternarFixada: (t: Tarefa) => void
 }
 
 export const ContextoAcoes = createContext<Acoes | null>(null)

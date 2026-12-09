@@ -37,7 +37,13 @@ export interface Tarefa {
   /** Em tarefas de uma vez só, ter uma data aqui quer dizer que está concluída. */
   ultimaVez: Data | null
   criadaEm: Data
+  /** Aparece em destaque no topo de "O que fazer". Tarefas antigas não têm o campo. */
+  fixada?: boolean
 }
+
+/** Quantas tarefas podem ficar fixadas ao mesmo tempo; `null` é sem limite. */
+export type LimiteFixadas = number | null
+export const LIMITE_FIXADAS_PADRAO = 3
 
 export const AREAS_INICIAIS: Area[] = [
   { id: "cozinha", nome: "Cozinha", grupo: "casa" },

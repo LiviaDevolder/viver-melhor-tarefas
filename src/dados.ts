@@ -3,7 +3,7 @@ import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc } from "fireb
 import { useEffect, useState } from "react"
 import { paraData } from "./datas"
 import { auth, db } from "./firebase"
-import { AREAS_INICIAIS, type Area, type Tarefa } from "./tipos"
+import { AREAS_INICIAIS, type Area, LIMITE_FIXADAS_PADRAO, type LimiteFixadas, type Tarefa } from "./tipos"
 
 export function useUsuario() {
   const [usuario, setUsuario] = useState<User | null>()
@@ -31,6 +31,7 @@ export interface Dados {
   /** `undefined` enquanto carrega. */
   tarefas?: Tarefa[]
   areas?: Area[]
+  limiteFixadas: LimiteFixadas
   criar: (t: Omit<Tarefa, "id">) => void
   /** Grava só os campos informados, para um aparelho não sobrescrever o que o outro mudou. */
   mudar: (id: string, campos: Partial<Omit<Tarefa, "id">>) => void
@@ -38,12 +39,14 @@ export interface Dados {
   /** Devolve uma tarefa apagada. */
   restaurar: (t: Tarefa) => void
   salvarAreas: (areas: Area[]) => void
+  salvarLimiteFixadas: (limite: LimiteFixadas) => void
 }
 
-/** Cada tarefa é um documento em users/{uid}/tarefas; as áreas ficam juntas em ajustes/areas. */
+/** Cada tarefa é um documento em users/{uid}/tarefas; as áreas ficam juntas em ajustes/areas e o limite de fixadas em ajustes/fixadas. */
 export function useDados(uid: string, onErro: (mensagem: string) => void): Dados {
   const [tarefas, setTarefas] = useState<Tarefa[]>()
   const [areas, setAreas] = useState<Area[]>()
+  const [limiteFixadas, setLimiteFixadas] = useState<LimiteFixadas>(LIMITE_FIXADAS_PADRAO)
 
   useEffect(() => {
     const falhou = () => onErro("Não consegui ler seus dados. Tente recarregar a página.")
@@ -57,9 +60,15 @@ export function useDados(uid: string, onErro: (mensagem: string) => void): Dados
       (s) => setAreas(s.exists() ? (s.data().lista as Area[]) : AREAS_INICIAIS),
       falhou,
     )
+    const c = onSnapshot(
+      doc(db, "users", uid, "ajustes", "fixadas"),
+      (s) => setLimiteFixadas(s.exists() ? (s.data().limite as LimiteFixadas) : LIMITE_FIXADAS_PADRAO),
+      falhou,
+    )
     return () => {
       a()
       b()
+      c()
     }
   }, [uid, onErro])
 
@@ -70,11 +79,13 @@ export function useDados(uid: string, onErro: (mensagem: string) => void): Dados
   return {
     tarefas,
     areas,
+    limiteFixadas,
     criar: (t) => gravar(setDoc(doc(collection(db, "users", uid, "tarefas")), t)),
     mudar: (id, campos) => gravar(updateDoc(ref(id), campos)),
     apagar: (id) => gravar(deleteDoc(ref(id))),
     restaurar: ({ id, ...t }) => gravar(setDoc(ref(id), t)),
     salvarAreas: (lista) => gravar(setDoc(doc(db, "users", uid, "ajustes", "areas"), { lista })),
+    salvarLimiteFixadas: (limite) => gravar(setDoc(doc(db, "users", uid, "ajustes", "fixadas"), { limite })),
   }
 }
 

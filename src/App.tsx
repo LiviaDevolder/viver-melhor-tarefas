@@ -12,7 +12,8 @@ import { VisaoGeral } from "./components/VisaoGeral"
 import { entrar, sair, useDados, useHoje, useRota, useUsuario } from "./dados"
 import { useEditor } from "./editor"
 import { usandoEmulador } from "./firebase"
-import { antes, concluir, reabrir } from "./tarefas"
+import { useContadorNoIcone } from "./contador"
+import { antes, cabeMaisUma, concluir, contarNoIcone, reabrir } from "./tarefas"
 import type { Tarefa } from "./tipos"
 
 export default function App() {
@@ -48,6 +49,10 @@ function Logado({ uid }: { uid: string }) {
 
   const fechar = () => setAviso(undefined)
 
+  // Só conta tarefas de áreas não arquivadas, como o resto da tela.
+  const areasVisiveis = new Set(dados.areas?.filter((a) => !a.arquivada).map((a) => a.id))
+  useContadorNoIcone(contarNoIcone(dados.tarefas?.filter((t) => areasVisiveis.has(t.areaId)) ?? [], hoje))
+
   if (!dados.tarefas || !dados.areas)
     return (
       <Mensagem>
@@ -64,10 +69,13 @@ function Logado({ uid }: { uid: string }) {
 
   const areas = dados.areas.filter((a) => !a.arquivada)
   const visiveis = new Set(areas.map((a) => a.id))
+  const tarefas = dados.tarefas.filter((t) => visiveis.has(t.areaId))
+  const limiteFixadas = dados.limiteFixadas
   const acoes: Acoes = {
     hoje,
     areas,
-    tarefas: dados.tarefas.filter((t) => visiveis.has(t.areaId)),
+    tarefas,
+    limiteFixadas,
     nova: (areaId) => abrirEditor({ areaId }),
     editar: (tarefa) => abrirEditor({ tarefa }),
     concluir: (t) => {
@@ -81,6 +89,22 @@ function Logado({ uid }: { uid: string }) {
     fazerPasso: (t, p) => {
       dados.mudar(t.id, { passos: t.passos.map((x) => (x.id === p.id ? { ...x, feito: true } : x)) })
       setAviso({ texto: `Passo feito: ${p.texto}`, desfazer: () => dados.mudar(t.id, { passos: t.passos }) })
+    },
+    alternarFixada: (t) => {
+      if (t.fixada) {
+        dados.mudar(t.id, { fixada: false })
+        setAviso({ texto: `Solta: ${t.nome}`, desfazer: () => dados.mudar(t.id, { fixada: true }) })
+        return
+      }
+      const quantas = tarefas.filter((x) => x.fixada).length
+      if (!cabeMaisUma(quantas, limiteFixadas)) {
+        // Se o limite baixou depois de fixar, pode ter mais fixadas do que o limite.
+        const ja = quantas === limiteFixadas ? `Já tem ${quantas} fixadas.` : `Já tem ${quantas} fixadas e o limite é ${limiteFixadas}.`
+        setAviso({ texto: `${ja} Solte uma para fixar esta, ou mude o limite em Ajustes.` })
+        return
+      }
+      dados.mudar(t.id, { fixada: true })
+      setAviso({ texto: `Fixada: ${t.nome}`, desfazer: () => dados.mudar(t.id, { fixada: false }) })
     },
   }
   const apagar = (t: Tarefa) => {
@@ -109,7 +133,13 @@ function Logado({ uid }: { uid: string }) {
         ) : comecar ? (
           <Comecar />
         ) : ajustes ? (
-          <Ajustes areas={dados.areas} salvar={dados.salvarAreas} onSair={sair} />
+          <Ajustes
+            areas={dados.areas}
+            salvar={dados.salvarAreas}
+            limiteFixadas={limiteFixadas}
+            salvarLimiteFixadas={dados.salvarLimiteFixadas}
+            onSair={sair}
+          />
         ) : (
           <VisaoGeral />
         )}

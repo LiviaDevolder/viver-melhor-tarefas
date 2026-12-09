@@ -4,6 +4,7 @@ import { useAcoes } from "../acoes"
 import { porExtenso } from "../datas"
 import { paraFazer } from "../tarefas"
 import type { Area, Grupo } from "../tipos"
+import { Fixadas } from "./Fixadas"
 import { Situacao } from "./Situacao"
 
 export const GRUPOS: { id: Grupo; nome: string }[] = [
@@ -36,6 +37,7 @@ export function VisaoGeral() {
         <Icone nome="mais" />
         Nova tarefa
       </Button>
+      {areas.length > 0 && <Fixadas />}
       {!areas.length && (
         <Cartao>
           <Stack gap="3">
