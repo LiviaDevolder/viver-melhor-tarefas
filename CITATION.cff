@@ -17,8 +17,7 @@ date-released: 2026-12-10
 authors:
   - family-names: Devolder Pinheiro
     given-names: Lívia
-    # Opcional: tire o "#" e coloque o seu ORCID, se tiver.
-    # orcid: "https://orcid.org/0000-0000-0000-0000"
+    orcid: "https://orcid.org/0009-0000-5543-7857"
 license: MIT
 repository-code: "https://github.com/LiviaDevolder/chores"
 keywords:
