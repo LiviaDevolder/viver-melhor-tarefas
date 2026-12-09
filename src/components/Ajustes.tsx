@@ -1,7 +1,9 @@
-import { Button, HStack, IconButton, Input, Stack } from "@chakra-ui/react"
-import { useState } from "react"
-import { Icone, Linha, Lista, Meio, Secao, SeletorTema, Tela } from "viver-melhor-ui"
-import type { Area, Lugar } from "../tipos"
+import { Button, Checkbox, HStack, IconButton, Input, Stack, Text } from "@chakra-ui/react"
+import { useEffect, useState } from "react"
+import { Cartao, Icone, Linha, Lista, Meio, Secao, SeletorTema, Tela } from "viver-melhor-ui"
+import { ehIOS, instalado, lerPermissao, temContador, useContadorLigado } from "../contador"
+import { lerLimite } from "../tarefas"
+import { type Area, LIMITE_FIXADAS_PADRAO, type LimiteFixadas, type Lugar } from "../tipos"
 import { GRUPOS } from "./VisaoGeral"
 
 type Props = {
@@ -11,6 +13,8 @@ type Props = {
   salvarLugares: (lugares: Lugar[]) => void
   onSair: () => void
 }
+
+type PropsLimite = { limiteFixadas: LimiteFixadas; salvarLimiteFixadas: (limite: LimiteFixadas) => void }
 
 const novoId = (prefixo: string) => `${prefixo}-${Date.now().toString(36)}`
 
@@ -22,13 +26,15 @@ function trocarPosicao<T>(todos: T[], visiveis: T[], i: number, para: number) {
   return copia
 }
 
-export function Ajustes({ areas, salvar, lugares, salvarLugares, onSair }: Props) {
+export function Ajustes({ areas, salvar, lugares, salvarLugares, limiteFixadas, salvarLimiteFixadas, onSair }: Props & PropsLimite) {
   const arquivadas = areas.filter((a) => a.arquivada)
   const trocar = (id: string, campos: Partial<Area>) => salvar(areas.map((a) => (a.id === id ? { ...a, ...campos } : a)))
 
   return (
     <Tela titulo="Ajustes" maxW="40rem">
       <SeletorTema />
+      <LimiteDeFixadas limiteFixadas={limiteFixadas} salvarLimiteFixadas={salvarLimiteFixadas} />
+      <ContadorNoIcone />
       <Secao titulo="Áreas" ajuda="Toque no nome para mudar. Arquivar esconde a área e suas tarefas, sem apagar nada." />
       {GRUPOS.map((g) => {
         const lista = areas.filter((a) => a.grupo === g.id && !a.arquivada)
@@ -239,5 +245,145 @@ function Renomear({ nome, rotulo, onFechar }: { nome: string; rotulo: string; on
         </Button>
       </HStack>
     </Stack>
+  )
+}
+
+/** Um número a partir de 1, digitado ou nos botões, ou sem limite. Salva a cada número válido. */
+function LimiteDeFixadas({ limiteFixadas: limite, salvarLimiteFixadas: salvar }: PropsLimite) {
+  const semLimite = limite === null
+  const [texto, setTexto] = useState(String(limite ?? LIMITE_FIXADAS_PADRAO))
+  const digitado = lerLimite(texto)
+
+  // Mudou em outro aparelho: o campo acompanha, a menos que seja o mesmo número.
+  useEffect(() => {
+    if (limite !== null) setTexto((t) => (lerLimite(t) === limite ? t : String(limite)))
+  }, [limite])
+
+  function mudar(novo: string) {
+    setTexto(novo)
+    const n = lerLimite(novo)
+    if (n !== undefined && n !== limite) salvar(n)
+  }
+  const base = digitado ?? limite ?? LIMITE_FIXADAS_PADRAO
+  const erro = !semLimite && digitado === undefined
+
+  const ajuda = semLimite
+    ? "Sem limite: tudo que você fixar aparece no topo. Se a lista crescer muito, o destaque perde a força."
+    : erro
+      ? `Enquanto isso, continua valendo ${limite}.`
+      : digitado === 1
+        ? "Só 1 por vez: a tarefa mais importante, sozinha no topo."
+        : digitado! > 7
+          ? `Até ${digitado} por vez. Com muitas fixadas, a tela inicial fica longa e o destaque perde a força.`
+          : `Até ${digitado} por vez. Quando chegar no limite, solte uma para fixar outra.`
+
+  return (
+    <Secao titulo="Tarefas fixadas" ajuda={'Quantas tarefas podem ficar no topo de "O que fazer" ao mesmo tempo.'}>
+      <Cartao>
+        <Stack gap="4">
+          <Stack gap="2">
+            <Text asChild fontWeight="bold">
+              <label htmlFor="limite-fixadas">Limite</label>
+            </Text>
+            <HStack gap="2" wrap="wrap">
+              <IconButton variant="outline" disabled={semLimite} aria-label="Diminuir o limite" onClick={() => mudar(String(Math.max(1, base - 1)))}>
+                <Icone nome="menos" />
+              </IconButton>
+              <Input
+                id="limite-fixadas"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                step={1}
+                w="5.5rem"
+                textAlign="center"
+                fontWeight="bold"
+                fontSize="lg"
+                disabled={semLimite}
+                aria-invalid={erro || undefined}
+                aria-describedby="ajuda-limite-fixadas"
+                value={texto}
+                onChange={(e) => mudar(e.target.value)}
+              />
+              <IconButton variant="outline" disabled={semLimite} aria-label="Aumentar o limite" onClick={() => mudar(String(base + 1))}>
+                <Icone nome="mais" />
+              </IconButton>
+              <Text color="fg.muted">tarefas</Text>
+            </HStack>
+            {erro && (
+              <Text role="alert" textStyle="sm" color="red.fg">
+                Escreva um número a partir de 1.
+              </Text>
+            )}
+          </Stack>
+          <Checkbox.Root
+            checked={semLimite}
+            onCheckedChange={(e) => salvar(e.checked ? null : (digitado ?? LIMITE_FIXADAS_PADRAO))}
+            borderTopWidth="1px"
+            borderColor="border.subtle"
+            pt="3"
+            minH="11"
+          >
+            <Checkbox.HiddenInput />
+            <Checkbox.Control />
+            <Checkbox.Label>Sem limite</Checkbox.Label>
+          </Checkbox.Root>
+          <Text id="ajuda-limite-fixadas" textStyle="sm" color="colorPalette.fg" bg="colorPalette.subtle" borderRadius="md" px="3" py="2.5">
+            {ajuda}
+          </Text>
+        </Stack>
+      </Cartao>
+    </Secao>
+  )
+}
+
+/** Liga e desliga o número no ícone, neste aparelho. No iPhone, pede a permissão de notificações que ele exige. */
+function ContadorNoIcone() {
+  const [ligado, setLigado] = useContadorLigado()
+  const [permissao, setPermissao] = useState(lerPermissao)
+  const ios = ehIOS()
+
+  const titulo = "Contador no ícone"
+  const ajuda = "O ícone do app mostra quantas tarefas fixadas faltam fazer. Vale só neste aparelho."
+
+  if (!temContador())
+    return (
+      <Secao titulo={titulo} ajuda={ajuda}>
+        <Text textStyle="sm" color="fg.muted">
+          {ios && !instalado()
+            ? "Para ver o contador, adicione o app à Tela de Início (no Safari, Compartilhar e depois Adicionar à Tela de Início) e abra por lá."
+            : "Este aparelho não mostra números no ícone dos apps."}
+        </Text>
+      </Secao>
+    )
+
+  const precisaPermitir = ios && ligado && permissao === "default"
+  return (
+    <Secao titulo={titulo} ajuda={ajuda}>
+      <Cartao>
+        <Stack gap="3">
+          <Checkbox.Root checked={ligado} onCheckedChange={(e) => setLigado(!!e.checked)} minH="11">
+            <Checkbox.HiddenInput />
+            <Checkbox.Control />
+            <Checkbox.Label>Mostrar o número no ícone</Checkbox.Label>
+          </Checkbox.Root>
+          {precisaPermitir && (
+            <Stack gap="2">
+              <Text textStyle="sm" color="fg.muted">
+                No iPhone, o número só aparece com a permissão de notificações. O app não manda notificações.
+              </Text>
+              <Button variant="outline" onClick={() => Notification.requestPermission().then(setPermissao, () => {})}>
+                Permitir
+              </Button>
+            </Stack>
+          )}
+          {ios && ligado && permissao === "denied" && (
+            <Text textStyle="sm" color="fg.muted">
+              As notificações estão bloqueadas. Para ver o número, libere em Ajustes do iPhone, Notificações, Tarefas.
+            </Text>
+          )}
+        </Stack>
+      </Cartao>
+    </Secao>
   )
 }

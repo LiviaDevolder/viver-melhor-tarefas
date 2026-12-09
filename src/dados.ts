@@ -3,7 +3,16 @@ import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc } from "fireb
 import { useEffect, useState } from "react"
 import { paraData } from "./datas"
 import { auth, db } from "./firebase"
-import { AREAS_INICIAIS, type Area, type ItemCompra, LUGARES_INICIAIS, type Lugar, type Tarefa } from "./tipos"
+import {
+  AREAS_INICIAIS,
+  type Area,
+  type ItemCompra,
+  LIMITE_FIXADAS_PADRAO,
+  type LimiteFixadas,
+  LUGARES_INICIAIS,
+  type Lugar,
+  type Tarefa,
+} from "./tipos"
 
 export function useUsuario() {
   const [usuario, setUsuario] = useState<User | null>()
@@ -31,6 +40,7 @@ export interface Dados {
   /** `undefined` enquanto carrega. */
   tarefas?: Tarefa[]
   areas?: Area[]
+  limiteFixadas: LimiteFixadas
   criar: (t: Omit<Tarefa, "id">) => void
   /** Grava só os campos informados, para um aparelho não sobrescrever o que o outro mudou. */
   mudar: (id: string, campos: Partial<Omit<Tarefa, "id">>) => void
@@ -47,10 +57,12 @@ export interface Dados {
   criarItem: (item: Omit<ItemCompra, "id">) => string
   apagarItem: (id: string) => void
   salvarLugares: (lugares: Lugar[]) => void
+  salvarLimiteFixadas: (limite: LimiteFixadas) => void
 }
 
 /**
  * Cada tarefa é um documento em users/{uid}/tarefas; as áreas ficam juntas em ajustes/areas.
+ * O limite de fixadas fica em ajustes/fixadas.
  * Itens de compra em users/{uid}/compras; os lugares em ajustes/lugares.
  */
 export function useDados(uid: string, onErro: (mensagem: string) => void): Dados {
@@ -58,6 +70,7 @@ export function useDados(uid: string, onErro: (mensagem: string) => void): Dados
   const [areas, setAreas] = useState<Area[]>()
   const [compras, setCompras] = useState<ItemCompra[]>()
   const [lugares, setLugares] = useState<Lugar[]>()
+  const [limiteFixadas, setLimiteFixadas] = useState<LimiteFixadas>(LIMITE_FIXADAS_PADRAO)
 
   useEffect(() => {
     const falhou = () => onErro("Não consegui ler seus dados. Tente recarregar a página.")
@@ -81,11 +94,17 @@ export function useDados(uid: string, onErro: (mensagem: string) => void): Dados
       (s) => setLugares(s.exists() ? (s.data().lista as Lugar[]) : LUGARES_INICIAIS),
       falhou,
     )
+    const f = onSnapshot(
+      doc(db, "users", uid, "ajustes", "fixadas"),
+      (s) => setLimiteFixadas(s.exists() ? (s.data().limite as LimiteFixadas) : LIMITE_FIXADAS_PADRAO),
+      falhou,
+    )
     return () => {
       a()
       b()
       c()
       l()
+      f()
     }
   }, [uid, onErro])
 
@@ -97,6 +116,7 @@ export function useDados(uid: string, onErro: (mensagem: string) => void): Dados
   return {
     tarefas,
     areas,
+    limiteFixadas,
     criar: (t) => gravar(setDoc(doc(collection(db, "users", uid, "tarefas")), t)),
     mudar: (id, campos) => gravar(updateDoc(ref(id), campos)),
     apagar: (id) => gravar(deleteDoc(ref(id))),
@@ -112,6 +132,7 @@ export function useDados(uid: string, onErro: (mensagem: string) => void): Dados
     },
     apagarItem: (id) => gravar(deleteDoc(refItem(id))),
     salvarLugares: (lista) => gravar(setDoc(doc(db, "users", uid, "ajustes", "lugares"), { lista })),
+    salvarLimiteFixadas: (limite) => gravar(setDoc(doc(db, "users", uid, "ajustes", "fixadas"), { limite })),
   }
 }
 

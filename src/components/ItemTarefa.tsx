@@ -3,9 +3,10 @@ import { Cartao, Icone, Meio } from "viver-melhor-ui"
 import { useAcoes } from "../acoes"
 import { estado, proximoPasso, textoTempo } from "../tarefas"
 import type { Tarefa } from "../tipos"
+import { Alfinete } from "./Alfinete"
 
 export function ItemTarefa({ tarefa: t }: { tarefa: Tarefa }) {
-  const { hoje, editar, concluir, reabrir, fazerPasso } = useAcoes()
+  const { hoje, editar, concluir, reabrir, fazerPasso, alternarFixada } = useAcoes()
   const e = estado(t, hoje)
   const passo = e === "fazer" ? proximoPasso(t) : undefined
   const feitos = t.passos.filter((p) => p.feito).length
@@ -23,6 +24,19 @@ export function ItemTarefa({ tarefa: t }: { tarefa: Tarefa }) {
               </Text>
             )}
           </Meio>
+          {e !== "concluida" && (
+            <IconButton
+              size="sm"
+              px="0"
+              variant={t.fixada ? "solid" : "outline"}
+              color={t.fixada ? undefined : "fg.muted"}
+              aria-pressed={!!t.fixada}
+              aria-label={`${t.fixada ? "Soltar" : "Fixar"} ${t.nome}`}
+              onClick={() => alternarFixada(t)}
+            >
+              <Alfinete cheio={!!t.fixada} />
+            </IconButton>
+          )}
           <IconButton size="sm" px="0" variant="ghost" color="fg.muted" aria-label={`Editar ${t.nome}`} onClick={() => editar(t)}>
             <Icone nome="editar" />
           </IconButton>
