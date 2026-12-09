@@ -80,6 +80,9 @@ export function Ajustes({
       <Button w="full" variant="outline" onClick={onSair}>
         Sair
       </Button>
+      <Text textAlign="center" textStyle="sm" color="fg.muted">
+        Versão {__VERSAO__}
+      </Text>
     </Tela>
   )
 }

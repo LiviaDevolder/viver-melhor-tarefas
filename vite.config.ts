@@ -1,9 +1,14 @@
 import react from "@vitejs/plugin-react"
+import { readFileSync } from "node:fs"
 import { defineConfig } from "vite"
 import { VitePWA } from "vite-plugin-pwa"
 import { coresDoManifesto, viverMelhor } from "viver-melhor-ui/vite"
 
+const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"))
+
 export default defineConfig({
+  // A versão do package.json aparece no fim dos Ajustes.
+  define: { __VERSAO__: JSON.stringify(version) },
   plugins: [
     react(),
     viverMelhor(),
