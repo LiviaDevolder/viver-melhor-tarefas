@@ -1,7 +1,23 @@
 {
-  "name": "chores",
+  "name": "viver-melhor-tarefas",
   "private": true,
-  "version": "1.8.1",
+  "version": "1.8.2",
+  "description": "Viver Melhor: Tarefas. App de tarefas por área da casa e da vida que sugere por onde começar, pensado para pessoas neurodivergentes.",
+  "author": "Lívia Devolder Pinheiro",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LiviaDevolder/chores.git"
+  },
+  "homepage": "https://github.com/LiviaDevolder/chores#readme",
+  "keywords": [
+    "acessibilidade",
+    "neurodiversidade",
+    "gerenciamento de tarefas",
+    "TDAH",
+    "autismo",
+    "funções executivas"
+  ],
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",

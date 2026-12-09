@@ -1,0 +1,32 @@
+# Idioma do software: pt-BR (o formato CFF 1.2.0 não tem campo de idioma no nível principal;
+# o idioma vai declarado no .zenodo.json).
+cff-version: 1.2.0
+message: "Se você usar este software, cite-o com os metadados abaixo."
+type: software
+title: "Viver Melhor: Tarefas"
+abstract: >-
+  Aplicativo web progressivo (PWA) de tarefas da casa e da vida, pensado para
+  reduzir a sobrecarga de decisão e a dificuldade de começar tarefas, especialmente
+  para pessoas neurodivergentes. Organiza as tarefas por área, mostra só o próximo
+  passo de cada tarefa, permite fixar tarefas no topo e sugere por onde começar
+  conforme a energia e o tempo disponíveis, com níveis personalizáveis, explicando
+  o motivo da sugestão. Inclui uma lista de compras por lugar.
+version: 1.8.2
+# Data planejada da release no GitHub. Se a release sair em outro dia, troque aqui antes.
+date-released: 2026-12-10
+authors:
+  - family-names: Devolder Pinheiro
+    given-names: Lívia
+    # Opcional: tire o "#" e coloque o seu ORCID, se tiver.
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+license: MIT
+repository-code: "https://github.com/LiviaDevolder/chores"
+keywords:
+  - acessibilidade
+  - neurodiversidade
+  - gerenciamento de tarefas
+  - TDAH
+  - autismo
+  - funções executivas
+# Depois que o Zenodo gerar o DOI, acrescente (sem o "#"):
+# doi: 10.5281/zenodo.XXXXXXX

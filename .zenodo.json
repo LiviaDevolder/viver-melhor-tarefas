@@ -1,0 +1,21 @@
+{
+  "title": "Viver Melhor: Tarefas",
+  "upload_type": "software",
+  "description": "<p>Aplicativo web progressivo (PWA) de tarefas da casa e da vida, pensado para reduzir a sobrecarga de decisão e a dificuldade de começar tarefas, especialmente para pessoas neurodivergentes (por exemplo, com TDAH ou autismo).</p><p>Organiza as tarefas por área, com repetição por data, por ritmo ou mensal; mostra só o próximo passo de cada tarefa; permite fixar tarefas no topo; e oferece a função \"Me ajuda a começar\", que sugere uma tarefa conforme a energia e o tempo disponíveis, com níveis personalizáveis, e explica o motivo da sugestão. Inclui uma lista de compras por lugar. Feito com React, TypeScript e Firebase, funciona no computador e no celular, com dados sincronizados e uso sem internet.</p>",
+  "creators": [
+    {
+      "name": "Devolder Pinheiro, Lívia"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "acessibilidade",
+    "neurodiversidade",
+    "gerenciamento de tarefas",
+    "TDAH",
+    "autismo",
+    "funções executivas"
+  ],
+  "language": "por",
+  "version": "1.8.2"
+}
