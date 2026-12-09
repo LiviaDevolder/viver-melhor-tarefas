@@ -2,6 +2,7 @@ import { Box, Button, Dialog, Field, HStack, IconButton, Input, NativeSelect, Po
 import { useRef, useState } from "react"
 import { Escolha, Icone, Linha, Lista, Meio } from "viver-melhor-ui"
 import { useAcoes } from "../acoes"
+import { moverPasso } from "../tarefas"
 import type { Passo, Repeticao, Tarefa } from "../tipos"
 import { CampoData } from "./CampoData"
 import { ENERGIAS, TEMPOS } from "../opcoes"
@@ -164,7 +165,7 @@ export function EditorTarefa(props: {
                   {passos.length > 0 && (
                     <>
                       <Text textStyle="sm" color="fg.muted">
-                        Toque no texto de um passo para mudar.
+                        Toque no texto de um passo para mudar. As setas mudam a ordem.
                       </Text>
                       <Lista>
                         {passos.map((p, i) => (
@@ -200,6 +201,34 @@ export function EditorTarefa(props: {
                               >
                                 Refazer
                               </Button>
+                            )}
+                            {passos.length > 1 && (
+                              <>
+                                <IconButton
+                                  type="button"
+                                  size="sm"
+                                  px="0"
+                                  variant="ghost"
+                                  color="fg.muted"
+                                  disabled={i === 0}
+                                  aria-label={`Subir passo ${i + 1}`}
+                                  onClick={() => setPassos(moverPasso(passos, i, i - 1))}
+                                >
+                                  <Icone nome="cima" />
+                                </IconButton>
+                                <IconButton
+                                  type="button"
+                                  size="sm"
+                                  px="0"
+                                  variant="ghost"
+                                  color="fg.muted"
+                                  disabled={i === passos.length - 1}
+                                  aria-label={`Descer passo ${i + 1}`}
+                                  onClick={() => setPassos(moverPasso(passos, i, i + 1))}
+                                >
+                                  <Icone nome="baixo" />
+                                </IconButton>
+                              </>
                             )}
                             <IconButton
                               type="button"

@@ -76,6 +76,14 @@ export const antes = (t: Tarefa): Pick<Tarefa, "ultimaVez" | "passos" | "fixada"
   fixada: t.fixada ?? false,
 })
 
+/** Troca um passo de lugar com o vizinho. Fora dos limites, devolve a mesma lista. */
+export function moverPasso(passos: Passo[], de: number, para: number): Passo[] {
+  if (para < 0 || para >= passos.length || de === para) return passos
+  const nova = [...passos]
+  ;[nova[de], nova[para]] = [nova[para], nova[de]]
+  return nova
+}
+
 /** Volta uma tarefa concluída para a lista, com os passos zerados. */
 export const reabrir = (t: Tarefa): Pick<Tarefa, "ultimaVez" | "passos"> => ({
   ultimaVez: null,

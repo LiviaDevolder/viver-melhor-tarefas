@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { duracaoAviso } from "./aviso"
 import { diaDoMes, paraData, porExtenso } from "./datas"
 import { motivo, sugerir } from "./sugestao"
-import { antes, cabeMaisUma, concluir, contarNoIcone, estado, fixadas, lerLimite, reabrir, textoSituacao, textoTempo } from "./tarefas"
+import { antes, cabeMaisUma, moverPasso, concluir, contarNoIcone, estado, fixadas, lerLimite, reabrir, textoSituacao, textoTempo } from "./tarefas"
 import type { Tarefa } from "./tipos"
 
 const HOJE = "2026-11-23"
@@ -164,5 +164,19 @@ describe("contador no ícone", () => {
       ritmo(7, { nome: "fixada em dia", fixada: true, ultimaVez: "2026-11-22" }),
     ]
     expect(contarNoIcone(lista, HOJE)).toBe(1)
+  })
+})
+
+describe("moverPasso", () => {
+  const passos = ["a", "b", "c"].map((id) => ({ id, texto: id, feito: false }))
+  const ids = (l: typeof passos) => l.map((p) => p.id).join("")
+  it("sobe e desce um passo", () => {
+    expect(ids(moverPasso(passos, 1, 0))).toBe("bac")
+    expect(ids(moverPasso(passos, 1, 2))).toBe("acb")
+  })
+  it("não sai dos limites nem muda a lista original", () => {
+    expect(moverPasso(passos, 0, -1)).toBe(passos)
+    expect(moverPasso(passos, 2, 3)).toBe(passos)
+    expect(ids(passos)).toBe("abc")
   })
 })
