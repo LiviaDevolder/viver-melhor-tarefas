@@ -142,12 +142,13 @@ export function DetalheItem(props: {
                 </Box>
               </Stack>
             </Dialog.Body>
-            <Dialog.Footer flexWrap="wrap">
+            <Dialog.Footer flexDirection="column" alignItems="stretch" gap="2.5">
               {podeEsquecer && (
                 <Button
                   type="button"
                   variant="ghost"
-                  me="auto"
+                  alignSelf="flex-start"
+                  ms="-4"
                   onClick={() => {
                     props.onEsquecer()
                     props.onFechar()
@@ -156,10 +157,14 @@ export function DetalheItem(props: {
                   {doCatalogo ? "Tirar dos recentes" : "Apagar"}
                 </Button>
               )}
-              <Button type="button" variant="outline" onClick={() => salvar(!item.naLista)}>
-                {item.naLista ? "Tirar da lista" : "Pôr na lista"}
-              </Button>
-              <Button type="submit">Salvar</Button>
+              <HStack gap="2.5">
+                <Button type="button" variant="outline" flex="1" onClick={() => salvar(!item.naLista)}>
+                  {item.naLista ? "Tirar da lista" : "Pôr na lista"}
+                </Button>
+                <Button type="submit" flex="1">
+                  Salvar
+                </Button>
+              </HStack>
             </Dialog.Footer>
           </Dialog.Content>
         </Dialog.Positioner>
